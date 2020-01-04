@@ -5,6 +5,8 @@ const promisify = require("util").promisify;
 const writeFile = promisify(fs.writeFile);
 const readFile = promisify(fs.readFile);
 
+const rootDir = path.resolve(process.argv[1], "../../");
+
 /**
  *
  * @param {string} relaPath Relative file path
@@ -18,8 +20,8 @@ const write = async (relPath, data) => {
 
 const read = async (relPath, transformer) => {
   let file = readFile(relPath, { encoding: "UTF-8" });
-  if (transformer) file = transformer(file);
+  if (transformer && file) file = transformer(file);
   return file;
 };
 
-module.exports = { read, write };
+module.exports = { read, write, rootDir };
