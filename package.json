@@ -6,7 +6,11 @@
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
-  "keywords": ["configure", "cli", "command-line"],
+  "keywords": [
+    "configure",
+    "cli",
+    "command-line"
+  ],
   "author": "Jonathan Augustine",
   "license": "GNU-3.0",
   "bugs": {
@@ -18,7 +22,10 @@
     "start": "node ./src/index.js"
   },
   "dependencies": {
+    "@hapi/joi": "^17.0.0",
     "axios": "^0.19.0",
+    "cli-spinners": "^2.2.0",
+    "inquirer": "^7.0.1",
     "yargs": "^15.1.0"
   },
   "bin": {
