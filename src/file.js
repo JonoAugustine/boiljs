@@ -15,13 +15,17 @@ const rootDir = path.resolve(process.argv[1], "../../");
  */
 const write = async (relPath, data) => {
   let string = typeof data === "object" ? JSON.stringify(data) : data;
-  return writeFile(relPath, string, { encoding: "UTF-8" });
+  return await writeFile(relPath, string, { encoding: "UTF-8" });
 };
 
 const read = async (relPath, transformer) => {
-  let file = readFile(relPath, { encoding: "UTF-8" });
-  if (transformer && file) file = transformer(file);
-  return file;
+  try {
+    let file = await readFile(relPath, { encoding: "UTF-8" });
+    if (transformer && file) file = transformer(file);
+    return file;
+  } catch (error) {
+    return null;
+  }
 };
 
 module.exports = { read, write, rootDir };
