@@ -1,4 +1,6 @@
 const file = require("./file");
+const path = require("path");
+const { rootDir } = require("./file");
 
 class GlobalState {
   userID;
@@ -22,8 +24,16 @@ class GlobalState {
 
   constructor() {}
 
+  addPlate = async plate => {
+    let id = plate.name;
+    this.plates[id] = plate;
+    // TODO save to remote
+    await this.saveState();
+    return id;
+  };
+
   loadState = async () => {
-    const tfig = await file.read(".config", JSON.parse);
+    const tfig = await file.read(path.resolve(rootDir, ".config"), JSON.parse);
     if (!tfig) console.debug("No config found");
     else {
       this.defaults = tfig.defaults || {};
@@ -35,7 +45,8 @@ class GlobalState {
 
   saveState = async () => {
     try {
-      await file.write(".config", this);
+      console.log(path.resolve(rootDir, ".config"));
+      await file.write(path.resolve(rootDir, ".config"), this);
       console.log("State saved");
     } catch (error) {
       console.log("failed to save state!");
@@ -53,5 +64,6 @@ class GlobalState {
 }
 
 const state = new GlobalState();
+state.loadState();
 
 module.exports = state;

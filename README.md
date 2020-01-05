@@ -10,31 +10,86 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 
 ## Getting Started
 
+### Creating A Plate
+
 Boil can be used with your own configurations (called `Plates`) and soon with any public Plate as well!
 
-To get started with your own plates, install boil globally and run it.
-You will be presented with a list of options, select `new plate` to get
-started. You can also use the `--new` or `-N` flags to skip the first menu.
-
-Without `--new` or `-N`:
+Let's get started by making a new `Plate`. First, let's ask Boil to make us a
+template file with `--template` or `-T`:
 
 ```nolang
-$ boil
-Welcome to Boil! What would you like to do?
-  load plate
-> new plate
-  defaults
-  (more options soon)
+$ boil --template
 ```
 
-You will be brought to the plate creation process, asking you to fill in your
-new plate with its default values (shown in order):
+Boil will create a new file called `.template.boil.json`, open up your
+favorite text editor and take a look at it. Without any [defaults](#Setting-Defaults) set, it should
+look like a normal `package.json` with some fields missing:
+
+```json
+{
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "foo": "bar"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {},
+  "devDependencies": {}
+}
+```
+
+Edit this file to your liking and then return to the command line.
+
+Next we'll tell boil to ingest the template and it will ask for some setup
+information. You can optionally pass in your own file, but it will look for
+`.template.boil.json` by default. Using `--read` or `-R`  
 
 ```nolang
-Plate name: foo
-tags: bar barring barrington
-public [y/n]: y (currently not implemented!)
+$ boil --read [file/path]
+? Plate name: foo // The name should not have any spaces! use - or _
+? Tags (separate by comma ','): bar, barrius mcbar, barring
+? Make package public (anyone can see and download it)? y
+? Delete Template? y
 ```
+
+And that's it! You you just created your first Plate, which will be saved
+locally and to the Boil database ([if you are logged in](#Syncronizing)).
+
+### Loading a New Project from a Plate
+
+Now that we have a Plate to work with, let's actually use it to make a new
+boilerplate project!
+
+To use local Plates all you need to do tell boil to load a template with
+`--load` or `-L`
+
+```nolang
+$ boil --load [plate-name]
+```
+
+If you leave out the `[plate-name]`, boil will search your local Plates
+and let you choose from a list
+
+```nolang
+$ boil --load
+? What Plate would you like to use?
+> PlateA
+  Plate-B
+  Blate
+  ...
+```
+
+Boil will make a new directory and setup the project `package.json`,
+as well as an `index.js` if a `main` is specified. You can also set the name
+of the folder to be created with the `-F` or `--folder` tag like so:
+
+```nolang
+$ boil --load [plate-name] --folder [folder-name]
+```
+
+## Setting Defaults
 
 ---
 
@@ -44,6 +99,8 @@ public [y/n]: y (currently not implemented!)
 - syncronizing
   - Pubilcising local plates
 - locally save public plates
+<a id="#FOOTER_!"></a>
+- Better ingesting (waiting on an inquirer fix for gitbash)
 
 ---
 
