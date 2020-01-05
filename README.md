@@ -15,7 +15,7 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 Boil can be used with your own configurations (called `Plates`) and soon with any public Plate as well!
 
 Let's get started by making a new `Plate`. First, let's ask Boil to make us a
-template file with `--template` or `-T`:
+template file with `template` or `T`:
 
 ```nolang
 $ boil --template
@@ -44,7 +44,7 @@ Edit this file to your liking and then return to the command line.
 
 Next we'll tell boil to ingest the template and it will ask for some setup
 information. You can optionally pass in your own file, but it will look for
-`.template.boil.json` by default. Using `--read` or `-R`  
+`.template.boil.json` by default. Using `read` or `-R`
 
 ```nolang
 $ boil --read [file/path]
@@ -62,18 +62,17 @@ locally and to the Boil database ([if you are logged in](#Syncronizing)).
 Now that we have a Plate to work with, let's actually use it to make a new
 boilerplate project!
 
-To use local Plates all you need to do tell boil to load a template with
-`--load` or `-L`
+To use local Plates all you need to do tell boil to load a template.
 
 ```nolang
-$ boil --load [plate-name]
+$ boil a [plate-name]
 ```
 
 If you leave out the `[plate-name]`, boil will search your local Plates
-and let you choose from a list
+and let you choose from a list:
 
 ```nolang
-$ boil --load
+$ boil a
 ? What Plate would you like to use?
 > PlateA
   Plate-B
@@ -83,13 +82,20 @@ $ boil --load
 
 Boil will make a new directory and setup the project `package.json`,
 as well as an `index.js` if a `main` is specified. You can also set the name
-of the folder to be created with the `-F` or `--folder` tag like so:
+of the folder to be created like so:
 
 ```nolang
-$ boil --load [plate-name] --folder [folder-name]
+$ boil a [plate-name] [folder-name]
 ```
 
 ## Setting Defaults
+
+One of the best parts of Boiling is setting defaults to fill in your Plates!
+Let's setup our defaults:
+
+```nolang
+$ boil <default|d>
+```
 
 ---
 
@@ -110,8 +116,7 @@ $ boil --load [plate-name] --folder [folder-name]
 
 ```javascript
 {
-  userID: /* unique user ID */,
-  username: /* unique username */,
+  userID: /* unique username ID */,
   email: /* unique email */,
   password: /* hashed password */,
 }
@@ -148,6 +153,7 @@ default value exists in the user config.
     dependencies: /* Default Dependencies */ ,
     devDependencies: /* Default Dev Dependencies */ ,
     main: /* Default main field */,
+    useSrc: /* Use src/index.js */,
   },
   plates: {
     plateID: { ...plate }
