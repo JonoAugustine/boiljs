@@ -99,6 +99,19 @@ $ boil <default|d>
 
 ---
 
+
+### Help
+
+#### Deleting your configuration & data
+
+To delete your local `.config`, use the following command:
+
+```nolang
+$ boil config --delete
+```
+
+---
+
 ## Roadmap
 
 - user logins
