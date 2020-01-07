@@ -18,7 +18,7 @@ Let's get started by making a new `Plate`. First, let's ask Boil to make us a
 template file with `template` or `T`:
 
 ```nolang
-$ boil --template
+$ boil template
 ```
 
 Boil will create a new file called `.template.boil.json`, open up your
@@ -107,56 +107,3 @@ $ boil <default|d>
 - locally save public plates
 <a id="#FOOTER_!"></a>
 - Better ingesting (waiting on an inquirer fix for gitbash)
-
----
-
-## Data Modela
-
-### User (remote)
-
-```javascript
-{
-  userID: /* unique username ID */,
-  email: /* unique email */,
-  password: /* hashed password */,
-}
-```
-
-### Plate
-
-Each `Plate` represents a `package.json` file, any fields can be omitted if a
-default value exists in the user config.
-
-```javascript
-{
-  userID: /* owning user ID (excluded if not remote) */,
-  plateID: /*  unique plate ID  (excluded if not remote) */,
-  name: /* name */,
-  package: /* package.json template */,
-  public: /* true if this plate is public (default=false)  */,
-  tags: /* tags to categorize this plate */,
-}
-```
-
-### Local Config
-
-```javascript
-{
-  userID: /* user ID (if logged in) */,
-  token: /*  30-day JWT (if logged in) */,
-  defaults: {
-    author: /* Default author */,
-    license: /* Default license */,
-    version: /* Initial version string, automatically set to '1.0.0' */,
-    homepage: /* Homepage URL */,
-    scripts: { /* Default Scripts */ },
-    dependencies: /* Default Dependencies */ ,
-    devDependencies: /* Default Dev Dependencies */ ,
-    main: /* Default main field */,
-    useSrc: /* Use src/index.js */,
-  },
-  plates: {
-    plateID: { ...plate }
-  }
-}
-```

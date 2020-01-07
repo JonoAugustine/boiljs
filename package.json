@@ -1,7 +1,12 @@
 {
   "name": "boil",
   "version": "0.1.0",
-  "description": "configurable boilerplate project generator",
+  "description": "Configurable boilerplate npm project generator",
+  "main": "./src/index.js",
+  "scripts": {
+    "test": "jest ./spec/",
+    "start": "node ./src/index.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
@@ -9,26 +14,27 @@
   "keywords": [
     "configure",
     "cli",
-    "command-line"
+    "command-line",
+    "shareable",
+    "sync",
+    "syncronized"
   ],
   "author": "Jonathan Augustine",
-  "license": "GNU-3.0",
+  "license": "GPL-3.0",
   "bugs": {
     "url": "https://gitlab.com/boiljs/boil-cli/issues"
   },
   "homepage": "https://boil.herokuapp.com/",
-  "main": "index.js",
-  "scripts": {
-    "start": "node ./src/index.js"
+  "bin": {
+    "boil": "src/index.js"
+  },
+  "devDependencies": {
+    "jest": "^24.9.0"
   },
   "dependencies": {
     "@hapi/joi": "^17.0.0",
     "axios": "^0.19.0",
-    "inquirer": "^7.0.1",
-    "ora": "^4.0.3",
+    "inquirer": "^7.0.3",
     "yargs": "^15.1.0"
-  },
-  "bin": {
-    "boil": "src/index.js"
   }
 }
