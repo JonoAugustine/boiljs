@@ -1,42 +1,60 @@
-const { Plate } = require("./models");
+const { UserConfig, Auth } = require("./models");
+const file = require("./file");
+
+let userconfig = new UserConfig();
+
+//
+// Local functions
+//
 
 /**
- * Authentication object containing username and metadata and API auth token.
+ * Attempts to load local `.config` file.
  *
- * @version 0.1.0
- * @author Jonathan Augsutine
+ * @returns {UserConfig} Returns a userconfig loaded from local `.config` or
+ * NULL if no local config is found.
  */
-class Auth {
-  /**
-   * Constructs a new Auth object.
-   *
-   * @param {string} username
-   * @param {string} createdAt Date user was created (registered at online boil).
-   * @param {string} updatedAt Date user was last updated.
-   * @param {string} token Auth token for API requests.
-   */
-  constructor(username, createdAt, updatedAt, token) {
-    this.username = username;
-    this.createdAt = createdAt;
-    this.updatedAt = updatedAt;
-    this.token = token;
+const loadLocalConfig = async () => {
+  // Attempt to read the local config
+  const result = await file.readRoot(process.env.FILE_CONFIG);
+
+  // If the config was found and read, attempt to parse it
+  if (typeof result === "string") {
+    try {
+      return JSON.parse(result);
+    } catch (error) {
+      // If the parsing fails, warn and return null
+      console.error("Failed to parse local config.");
+    }
   }
-}
+  // If the config was not found, return null
+  else return null;
+};
 
 /**
- * Object used for storing user data locally.
+ * Attempts to save the userconfig to the local `.config` file.
+ *
+ * @returns {boolean} `true` if successfull.
  */
-class UserConfig {
-  /**
-   * Creates a new UserConfig, all parameters are optional.
-   *
-   * @param {Auth} auth
-   * @param {Array<Plate>} plates
-   * @param {*} defaults
-   */
-  constructor(auth, plates, defaults) {
-    this.auth = auth;
-    this.plates = plates || [];
-    this.defaults = defaults || {};
+const saveConfigLocally = async () => {
+  try {
+    await file.saveRoot(process.env.FILE_CONFIG, userconfig);
+    return true;
+  } catch (error) {
+    console.error(error);
+    return false;
   }
-}
+};
+
+//
+// Remote functions
+//
+
+/**
+ * Attempts to load remote config data.
+ *
+ * @returns {UserConfig} Returns a userconfig loaded from local `.config` or
+ * NULL if no local config is found.
+ */
+const loadRemoteConfig = async () => null; // TODO
+
+module.exports = { userconfig, loadLocalConfig, saveConfigLocally, loadRemoteConfig };
