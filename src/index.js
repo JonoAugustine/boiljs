@@ -1,22 +1,22 @@
+// Load .env variables
 require("dotenv").config();
-const cmds = require("./commands");
+// Import config module
 const config = require("./config");
+// Import yargs commands
+const cmds = require("./commands");
+// Import and configure yargs
+const yargs = require("yargs").scriptName("boil");
 
 const beans = async () => {
-  const success = await config.saveConfigLocally();
-  if (success) {
-    console.log(await config.loadLocalConfig());
-  }
-
-  /*
-  const yargs = require("yargs")
+  yargs
     .command(cmds.template)
+    /*
     .command(cmds.read)
     .command(cmds.load)
     .command(cmds.defaults.view)
     .command(cmds.defaults.set)
-    .help();
-  */
+    */
+    .help().argv;
 };
 
 beans();

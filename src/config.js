@@ -10,8 +10,11 @@ let userconfig = new UserConfig();
 /**
  * Attempts to load local `.config` file.
  *
- * @returns {UserConfig} Returns a userconfig loaded from local `.config` or
+ * @returns {Promise<UserConfig>} Returns a userconfig loaded from local `.config` or
  * NULL if no local config is found.
+ *
+ * @since 0.1.0
+ * @author Jonathan Augustine
  */
 const loadLocalConfig = async () => {
   // Attempt to read the local config
@@ -33,7 +36,10 @@ const loadLocalConfig = async () => {
 /**
  * Attempts to save the userconfig to the local `.config` file.
  *
- * @returns {boolean} `true` if successfull.
+ * @returns {Promise<boolean>} `true` if successfull.
+ *
+ * @since 0.1.0
+ * @author Jonathan Augustine
  */
 const saveConfigLocally = async () => {
   try {
@@ -52,8 +58,11 @@ const saveConfigLocally = async () => {
 /**
  * Attempts to load remote config data.
  *
- * @returns {UserConfig} Returns a userconfig loaded from local `.config` or
+ * @returns {Promise<UserConfig>} Returns a userconfig loaded from local `.config` or
  * NULL if no local config is found.
+ *
+ * @since 0.1.0
+ * @author Jonathan Augustine
  */
 const loadRemoteConfig = async () => null; // TODO
 

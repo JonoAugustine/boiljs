@@ -1,7 +1,11 @@
-const { Plate } = require("./Plate");
+const Plate = require("./Plate");
+const Defaults = require("./Defaults");
 
 /**
  * Object used for storing user data locally.
+ *
+ * @since 0.1.0
+ * @author Jonathan Augustine
  */
 class UserConfig {
   /**
@@ -14,7 +18,7 @@ class UserConfig {
   constructor(auth, plates, defaults) {
     this.auth = auth;
     this.plates = plates || [];
-    this.defaults = defaults || {};
+    this.defaults = defaults || Defaults();
   }
 }
 
