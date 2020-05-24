@@ -64,6 +64,11 @@ const saveConfigLocally = async () => {
  * @since 0.1.0
  * @author Jonathan Augustine
  */
-const loadRemoteConfig = async () => null; // TODO
+const loadRemoteConfig = async () => null; // TODO Load Remote Config
 
-module.exports = { userconfig, loadLocalConfig, saveConfigLocally, loadRemoteConfig };
+module.exports = {
+  userconfig,
+  loadLocalConfig,
+  saveConfigLocally,
+  loadRemoteConfig,
+};
