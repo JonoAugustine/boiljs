@@ -3,7 +3,7 @@
  * @author Jonathan Augustine
  */
 class Plate {
-  // TODO!
+  // TODO! Finish plate model constructor
   constructor() {}
 }
 
