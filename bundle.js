@@ -2,15 +2,12 @@
 
 'use strict';
 
-var yargs = require('yargs');
+function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
+
+var yargs = _interopDefault(require('yargs'));
 var fs = require('fs');
 var path = require('path');
-var inq = require('inquirer');
-
-function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
-
-var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
-var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
+var inq = _interopDefault(require('inquirer'));
 
 /**
  * Reads a file relative to the invocation directory.
@@ -124,7 +121,7 @@ const existsHome = async (path) => {
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
 const F_DEFAULTS = "defaults.boil.json";
-const F_PLATES = "plats.boil.json";
+const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
 
 let defaults = {};
@@ -223,7 +220,7 @@ const handler$1 = async (args) => {
     return console.log("Failed to read template");
   }
 
-  const input = await inq__default['default'].prompt([
+  const input = await inq.prompt([
     {
       type: "input",
       name: "name",
@@ -286,7 +283,7 @@ var cmd = { template: template$1, read };
 require("dotenv").config();
 
 const beans = async () => {
-  yargs__default['default'].scriptName("boil").command(cmd.template).command(cmd.read).help().argv;
+  yargs.scriptName("boil").command(cmd.template).command(cmd.read).help().argv;
 };
 
 beans();

@@ -7,8 +7,7 @@
     "test": "mocha ./spec --exit --coverage",
     "start": "node ./src/index.js",
     "build": "rollup --config && node ./addbin.js",
-    "prepublish": "node bumper.js",
-    "preinstall": "rm -rf node_modules package-lock.json"
+    "prepublishOnly": "node bumper.js"
   },
   "repository": {
     "type": "git",
