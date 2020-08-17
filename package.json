@@ -1,6 +1,6 @@
 {
-  "name": "boil",
-  "version": "0.2.0",
+  "name": "@jonoaugustine/boil",
+  "version": "0.2.2",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
