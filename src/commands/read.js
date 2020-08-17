@@ -7,18 +7,13 @@ const readTemplate = async (path) => {
   return JSON.parse(await files.readLocal(path || TEMPLATE_DEFAULT_NAME));
 };
 
-export const command = ["read", "r", "R"];
+export const command = ["read [file]", "r", "R"];
 
 export const describe =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-export const builder = {
-  file: {
-    default: TEMPLATE_DEFAULT_NAME,
-    optional: true,
-  },
-};
+export const builder = {};
 
 export const handler = async (args) => {
   const template = await readTemplate(args.file);

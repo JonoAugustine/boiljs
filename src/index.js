@@ -2,9 +2,16 @@ require("dotenv").config();
 
 import yargs from "yargs";
 import cmd from "./commands";
+import { load } from "./config";
 
 const beans = async () => {
-  yargs.scriptName("boil").command(cmd.template).command(cmd.read).help().argv;
+  await load();
+  yargs
+    .scriptName("boil")
+    .command(cmd.template)
+    .command(cmd.read)
+    .command(cmd.a)
+    .help().argv;
 };
 
-beans();
+beans().catch((e) => console.log(e));

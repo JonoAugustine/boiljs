@@ -56,6 +56,17 @@ export const deleteFileLocal = async (path) => {
 };
 
 /**
+ * @param {string} path - The relative path of the folder to create
+ * @returns {Promise<string>}
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+export const createFolderLocal = async (path) => {
+  return fs.mkdir(path, { recursive: true });
+};
+
+/**
  * Reads a file relative to the home (install) directory.
  *
  * @param {string} path - home (install) path to file

@@ -64,6 +64,17 @@ const deleteFileLocal = async (path$1) => {
 };
 
 /**
+ * @param {string} path - The relative path of the folder to create
+ * @returns {Promise<string>}
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+const createFolderLocal = async (path) => {
+  return fs.promises.mkdir(path, { recursive: true });
+};
+
+/**
  * Reads a file relative to the home (install) directory.
  *
  * @param {string} path - home (install) path to file
@@ -115,80 +126,80 @@ const existsHome = async (path) => {
     .catch(() => false);
 };
 
-/**
- * Deafult name of the generated template file.
- */
-const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
-
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
 
-let defaults = {};
-let plates = [];
-let user = {};
+let defaults = null;
+let plates = null;
+let user = null;
+
+const load = async () => {
+  if (!defaults && (await existsHome(F_DEFAULTS))) {
+    defaults = JSON.parse(await readHome(F_DEFAULTS));
+  }
+
+  if (!plates && (await existsHome(F_PLATES))) {
+    plates = JSON.parse(await readHome(F_PLATES));
+  }
+
+  if (!user && (await existsHome(F_USER))) {
+    user = JSON.parse(await readHome(F_USER));
+  }
+};
 
 const addPlate = (plate) => {
   plates.push(plate);
   return writeHome(F_PLATES, JSON.stringify(plates));
 };
 
-const load = async () => {
-  if (await existsHome(F_DEFAULTS)) {
-    defaults = JSON.parse(await readHome(F_DEFAULTS));
-  }
+const command = ["a [plate] [folder]", "A"];
 
-  if (await existsHome(F_PLATES)) {
-    plates = JSON.parse(await readHome(F_PLATES));
-  }
+const describe = "Loads a new project from a user plate";
 
-  if (await existsHome(F_USER)) {
-    user = JSON.parse(await readHome(F_USER));
-  }
+const builder = {
+  folder: { optional: true, default: "." },
 };
 
-load();
+const handler = async (args) => {
+  if (plates.length === 0) {
+    // TODO Better info in msg
+    return console.log("No plates available. Please create a plate.");
+  }
 
-const template = {
-  version: "1.0.0",
-  description: "",
-  main: "index.js",
-  scripts: {
-    start: "node ./index.js",
-  },
-  author: "",
-  license: "ISC",
-  dependencies: {},
-  devDependencies: {},
-};
-
-const generateTemplate = async () => {
-  return writeLocal(
-    TEMPLATE_DEFAULT_NAME,
-    JSON.stringify(
+  if (!args.plate) {
+    const input = await inq.prompt([
       {
-        ...template,
-        ...defaults,
+        type: "list",
+        name: "plate",
+        choices: plates.map((p) => p.__boil.plate_name),
       },
-      null,
-      2
-    )
+    ]);
+
+    args.plate = input.plate;
+  }
+
+  const plate = plates.filter(
+    (p) => p.__boil.plate_name === args.plate
+  )[0];
+
+  delete plate.__boil;
+
+  if (args.folder !== ".") {
+    await createFolderLocal(args.folder);
+  }
+
+  await writeLocal(
+    args.folder + "/package.json",
+    JSON.stringify(plate, null, 2)
+  );
+
+  console.log(
+    "Created new project with plate " + args.plate + " at " + args.folder
   );
 };
 
-/** Template command invocation */
-const command = ["template", "t", "T"];
-
-/** Template command description */
-const describe =
-  "Creates a new file called .template.boil.json to be" +
-  " edited and used by boil to make a new plate";
-
-const builder = {};
-
-const handler = () => generateTemplate();
-
-var template$1 = /*#__PURE__*/Object.freeze({
+var a = /*#__PURE__*/Object.freeze({
   __proto__: null,
   command: command,
   describe: describe,
@@ -196,22 +207,22 @@ var template$1 = /*#__PURE__*/Object.freeze({
   handler: handler
 });
 
+/**
+ * Deafult name of the generated template file.
+ */
+const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
+
 const readTemplate = async (path) => {
   return JSON.parse(await readLocal(path || TEMPLATE_DEFAULT_NAME));
 };
 
-const command$1 = ["read", "r", "R"];
+const command$1 = ["read [file]", "r", "R"];
 
 const describe$1 =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-const builder$1 = {
-  file: {
-    default: TEMPLATE_DEFAULT_NAME,
-    optional: true,
-  },
-};
+const builder$1 = {};
 
 const handler$1 = async (args) => {
   const template = await readTemplate(args.file);
@@ -278,12 +289,65 @@ var read = /*#__PURE__*/Object.freeze({
   handler: handler$1
 });
 
-var cmd = { template: template$1, read };
+const template = {
+  version: "1.0.0",
+  description: "",
+  main: "index.js",
+  scripts: {
+    start: "node ./index.js",
+  },
+  author: "",
+  license: "ISC",
+  dependencies: {},
+  devDependencies: {},
+};
+
+const generateTemplate = async () => {
+  return writeLocal(
+    TEMPLATE_DEFAULT_NAME,
+    JSON.stringify(
+      {
+        ...template,
+        ...defaults,
+      },
+      null,
+      2
+    )
+  );
+};
+
+/** Template command invocation */
+const command$2 = ["template", "t", "T"];
+
+/** Template command description */
+const describe$2 =
+  "Creates a new file called .template.boil.json to be" +
+  " edited and used by boil to make a new plate";
+
+const builder$2 = {};
+
+const handler$2 = () => generateTemplate();
+
+var template$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  command: command$2,
+  describe: describe$2,
+  builder: builder$2,
+  handler: handler$2
+});
+
+var cmd = { a, read, template: template$1 };
 
 require("dotenv").config();
 
 const beans = async () => {
-  yargs.scriptName("boil").command(cmd.template).command(cmd.read).help().argv;
+  await load();
+  yargs
+    .scriptName("boil")
+    .command(cmd.template)
+    .command(cmd.read)
+    .command(cmd.a)
+    .help().argv;
 };
 
-beans();
+beans().catch((e) => console.log(e));

@@ -1,4 +1,5 @@
-import * as template from "./template";
+import * as a from "./a";
 import * as read from "./read";
+import * as template from "./template";
 
-export default { template, read };
+export default { a, read, template };
