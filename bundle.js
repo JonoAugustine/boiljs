@@ -42,10 +42,11 @@ const readLocal = (path$1) => {
  */
 const writeLocal = async (path$1, content) => {
   try {
-    return fs.promises.writeFile(path.join(process.cwd(), path$1), content, "utf8");
+    await fs.promises.writeFile(path.join(process.cwd(), path$1), content, "utf8");
   } catch (_) {
-    return null;
+    return false;
   }
+  return true;
 };
 
 /**
@@ -95,10 +96,11 @@ const readHome = (path$1) => {
  */
 const writeHome = async (path$1, content) => {
   try {
-    return fs.promises.writeFile(path.join(__dirname, path$1), content, "utf8");
+    await fs.promises.writeFile(path.join(__dirname, path$1), content, "utf8");
   } catch (_) {
     return null;
   }
+  return true;
 };
 
 /**
@@ -121,9 +123,9 @@ const existsHome = async (path) => {
  */
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
-const F_DEFAULTS = "defaults.boil";
-const F_PLATES = "plats.boil";
-const F_USER = "user.boil";
+const F_DEFAULTS = "defaults.boil.json";
+const F_PLATES = "plats.boil.json";
+const F_USER = "user.boil.json";
 
 let defaults = {};
 let plates = [];
@@ -155,7 +157,7 @@ const template = {
   description: "",
   main: "index.js",
   scripts: {
-    foo: "bar",
+    start: "node ./index.js",
   },
   author: "",
   license: "ISC",
@@ -264,7 +266,11 @@ const handler$1 = async (args) => {
     __boil: { plate_name: input.name, public: input.public },
   };
 
-  addPlate(plate);
+  if (await addPlate(plate)) {
+    console.log("New plate added!");
+  } else {
+    console.log("Failed to save new plate :(");
+  }
 };
 
 var read = /*#__PURE__*/Object.freeze({

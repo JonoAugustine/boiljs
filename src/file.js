@@ -31,10 +31,11 @@ export const readLocal = (path) => {
  */
 export const writeLocal = async (path, content) => {
   try {
-    return fs.writeFile(join(process.cwd(), path), content, "utf8");
+    await fs.writeFile(join(process.cwd(), path), content, "utf8");
   } catch (_) {
-    return null;
+    return false;
   }
+  return true;
 };
 
 /**
@@ -84,10 +85,11 @@ export const readHome = (path) => {
  */
 export const writeHome = async (path, content) => {
   try {
-    return fs.writeFile(join(__dirname, path), content, "utf8");
+    await fs.writeFile(join(__dirname, path), content, "utf8");
   } catch (_) {
     return null;
   }
+  return true;
 };
 
 /**

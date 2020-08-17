@@ -7,7 +7,7 @@ const template = {
   description: "",
   main: "index.js",
   scripts: {
-    foo: "bar",
+    start: "node ./index.js",
   },
   author: "",
   license: "ISC",

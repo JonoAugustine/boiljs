@@ -1,7 +1,7 @@
 import * as files from "./file";
 
 const F_DEFAULTS = "defaults.boil.json";
-const F_PLATES = "plats.boil.json";
+const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
 
 export let defaults = {};
