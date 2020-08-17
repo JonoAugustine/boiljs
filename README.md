@@ -4,7 +4,7 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 
 ## Installing
 
-``npm i -g boil``
+``npm i -g @jonoaugustine/boil``
 
 ---
 
