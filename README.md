@@ -112,7 +112,7 @@ Defaults are used to pre-fill generated plate templates each time you use
 
 ---
 
-### Config
+### Config (WIP)
 
 Boil save you data in config files at the root directory. There are three config files:
 `plates.boil.json`, `user.boil.json`, and `defaults.boil.json`.
@@ -123,8 +123,11 @@ You can access the config files through boil with the `config` command.
 $ boil config
 ? What would you like to do?
 > delete all configs
-
 ```
+
+---
+
+### Syncronizing (WIP)
 
 ---
 
