@@ -1,6 +1,6 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
@@ -13,7 +13,12 @@
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
-  "keywords": ["configuration", "cli", "command-line", "project"],
+  "keywords": [
+    "configuration",
+    "cli",
+    "command-line",
+    "project"
+  ],
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
   "bugs": {
