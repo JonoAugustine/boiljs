@@ -153,6 +153,14 @@ const addPlate = (plate) => {
   return writeHome(F_PLATES, JSON.stringify(plates));
 };
 
+const setDefaults = async (defaults) => {
+  return writeHome(F_DEFAULTS, JSON.stringify(defaults))
+    .then((success) => {
+      if (success) defaults = defaults;
+      return success;
+    });
+};
+
 const command = ["a [plate] [folder]", "A"];
 
 const describe = "Loads a new project from a user plate";
@@ -324,7 +332,7 @@ const template = {
 };
 
 const generateTemplate = async () => {
-  return writeLocal(
+  await writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
@@ -335,6 +343,8 @@ const generateTemplate = async () => {
       2
     )
   );
+
+  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`);
 };
 
 /** Template command invocation */
@@ -357,7 +367,43 @@ var template$1 = /*#__PURE__*/Object.freeze({
   handler: handler$2
 });
 
-var cmd = { a, read, template: template$1 };
+const command$3 = ["defaults [set]", "d", "D"];
+
+const describe$3 = "View or load new template defaults.";
+
+const builder$3 = {
+  set: {
+    default: false,
+    optional: true,
+  },
+};
+
+const handler$3 = async (args) => {
+  if (args.set) {
+    const template = await readLocal(TEMPLATE_DEFAULT_NAME);
+    if (await setDefaults(JSON.parse(template))) {
+      console.log("Defaults saved.");
+    } else {
+      return console.log("Failed to save defaults");
+    }
+
+    if (await deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {
+      console.log("template file deleted");
+    }
+  } else {
+    console.log(defaults);
+  }
+};
+
+var defaults$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  command: command$3,
+  describe: describe$3,
+  builder: builder$3,
+  handler: handler$3
+});
+
+var cmd = { a, read, template: template$1, defaults: defaults$1 };
 
 const beans = async () => {
   await load();
@@ -366,6 +412,7 @@ const beans = async () => {
     .command(cmd.template)
     .command(cmd.read)
     .command(cmd.a)
+    .command(cmd.defaults)
     .help().argv;
 };
 

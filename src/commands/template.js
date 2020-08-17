@@ -16,7 +16,7 @@ const template = {
 };
 
 const generateTemplate = async () => {
-  return files.writeLocal(
+  await files.writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
@@ -27,6 +27,8 @@ const generateTemplate = async () => {
       2
     )
   );
+
+  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`);
 };
 
 /** Template command invocation */

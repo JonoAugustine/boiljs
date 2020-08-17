@@ -26,3 +26,12 @@ export const addPlate = (plate) => {
   plates.push(plate);
   return files.writeHome(F_PLATES, JSON.stringify(plates));
 };
+
+export const setDefaults = async (defaults) => {
+  return files
+    .writeHome(F_DEFAULTS, JSON.stringify(defaults))
+    .then((success) => {
+      if (success) defaults = defaults;
+      return success;
+    });
+};
