@@ -15,13 +15,13 @@ const template = {
   devDependencies: {},
 };
 
-const generateTemplate = () => {
+const generateTemplate = async () => {
   return files.writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
         ...template,
-        ...defaults(),
+        ...defaults,
       },
       null,
       2

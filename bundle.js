@@ -5,10 +5,29 @@
 var yargs = require('yargs');
 var fs = require('fs');
 var path = require('path');
+var inq = require('inquirer');
 
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
+var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
+
+/**
+ * Reads a file relative to the invocation directory.
+ *
+ * @param {string} path - local path to file
+ * @returns {Promise<string|null>} The file contents or null if the read failed.
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+const readLocal = (path$1) => {
+  try {
+    return fs.promises.readFile(path.join(process.cwd(), path$1));
+  } catch (_) {
+    return null;
+  }
+};
 
 /**
  * Writes the given content to a file at the
@@ -16,7 +35,7 @@ var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
  *
  * @param {string} path - path to local write destination
  * @param {string} content - The content to write to file
- * @returns {boolean} `true` if the file was written.
+ * @returns {Promise<boolean>} `true` if the file was written.
  *
  * @since 0.2.0
  * @author JonoAugustine
@@ -30,19 +49,106 @@ const writeLocal = async (path$1, content) => {
 };
 
 /**
- * Deafult name of the generated template file.
- */
-const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
-
-/**
- * @returns {object} the user defined plate default values.
+ * Deletes a file relative to the invocation directory.
+ *
+ * @param {string} path - invocation path to file
+ * @returns {Promise<boolean>} `true` if the file was deleted
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-const defaults = () => {
-  return  {};
+const deleteFileLocal = async (path$1) => {
+  try {
+    return fs.promises.unlink(path.join(process.cwd(), path$1));
+  } catch (error) {
+    return null;
+  }
 };
+
+/**
+ * Reads a file relative to the home (install) directory.
+ *
+ * @param {string} path - home (install) path to file
+ * @returns {Promise<string|null>} The file contents or null if the read failed.
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+const readHome = (path$1) => {
+  try {
+    return fs.promises.readFile(path.join(__dirname, path$1));
+  } catch (_) {
+    return null;
+  }
+};
+
+/**
+ * Writes the given content to a file at the
+ * given path relative to the home (install) directory.
+ *
+ * @param {string} path - path to home (install) write destination
+ * @param {string} content - The content to write to file
+ * @returns {Promise<boolean>} `true` if the file was written.
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+const writeHome = async (path$1, content) => {
+  try {
+    return fs.promises.writeFile(path.join(__dirname, path$1), content, "utf8");
+  } catch (_) {
+    return null;
+  }
+};
+
+/**
+ *
+ * @param {string} path -  path of file relative to home
+ * @returns {Promise<boolean>}
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+const existsHome = async (path) => {
+  return fs.promises
+    .access(path, require("fs").constants.F_OK)
+    .then(() => true)
+    .catch(() => false);
+};
+
+/**
+ * Deafult name of the generated template file.
+ */
+const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
+
+const F_DEFAULTS = "defaults.boil";
+const F_PLATES = "plats.boil";
+const F_USER = "user.boil";
+
+let defaults = {};
+let plates = [];
+let user = {};
+
+const addPlate = (plate) => {
+  plates.push(plate);
+  return writeHome(F_PLATES, JSON.stringify(plates));
+};
+
+const load = async () => {
+  if (await existsHome(F_DEFAULTS)) {
+    defaults = JSON.parse(await readHome(F_DEFAULTS));
+  }
+
+  if (await existsHome(F_PLATES)) {
+    plates = JSON.parse(await readHome(F_PLATES));
+  }
+
+  if (await existsHome(F_USER)) {
+    user = JSON.parse(await readHome(F_USER));
+  }
+};
+
+load();
 
 const template = {
   version: "1.0.0",
@@ -57,16 +163,16 @@ const template = {
   devDependencies: {},
 };
 
-const generateTemplate = () => {
+const generateTemplate = async () => {
   return writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
         ...template,
-        ...defaults(),
+        ...defaults,
       },
       null,
-      4
+      2
     )
   );
 };
@@ -91,12 +197,90 @@ var template$1 = /*#__PURE__*/Object.freeze({
   handler: handler
 });
 
-var cmd = { template: template$1 };
+const readTemplate = async (path) => {
+  return JSON.parse(await readLocal(path || TEMPLATE_DEFAULT_NAME));
+};
+
+const command$1 = ["read", "r", "R"];
+
+const describe$1 =
+  "Ingest a template. You can optionally pass in your own file, " +
+  "but it will look for .template.boil.json by default.";
+
+const builder$1 = {
+  file: {
+    default: TEMPLATE_DEFAULT_NAME,
+    optional: true,
+  },
+};
+
+const handler$1 = async (args) => {
+  const template = await readTemplate(args.file);
+
+  if (!template) {
+    return console.log("Failed to read template");
+  }
+
+  const input = await inq__default['default'].prompt([
+    {
+      type: "input",
+      name: "name",
+      message: "Plate name",
+      validate: (input) =>
+        input.match(/^[a-z][0-9a-z\-_]{0,50}$/i)
+          ? true
+          : `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`,
+    },
+    {
+      type: "input",
+      name: "tags",
+      message: "Tags (separate by comma ',')",
+      validate: (input) =>
+        input.match(/^[0-9_a-z\-,\s]{0,200}$/i)
+          ? true
+          : "Please use only letters, numbers, hypens (-), and underscores (_) and keep the tag list under 200 characters",
+    },
+    {
+      type: "confirm",
+      name: "public",
+      message: "Make plate public",
+    },
+    {
+      type: "confirm",
+      name: "delete",
+      message: "Delete template file",
+    },
+  ]);
+
+  if (input.delete && (await deleteFileLocal(args.file))) {
+    console.log(
+      "Failed to delete template. I will still try to complete the command."
+    );
+  }
+
+  const plate = {
+    ...template,
+    tags: input.tags.split(/,+/) || [],
+    __boil: { plate_name: input.name, public: input.public },
+  };
+
+  addPlate(plate);
+};
+
+var read = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  command: command$1,
+  describe: describe$1,
+  builder: builder$1,
+  handler: handler$1
+});
+
+var cmd = { template: template$1, read };
 
 require("dotenv").config();
 
 const beans = async () => {
-  yargs__default['default'].scriptName("boil").command(cmd.template).help().argv;
+  yargs__default['default'].scriptName("boil").command(cmd.template).command(cmd.read).help().argv;
 };
 
 beans();

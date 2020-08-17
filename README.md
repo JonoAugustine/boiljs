@@ -44,10 +44,10 @@ Edit this file to your liking and then return to the command line.
 
 Next we'll tell boil to ingest the template and it will ask for some setup
 information. You can optionally pass in your own file, but it will look for
-`.template.boil.json` by default. Using `read` or `-R`
+`.template.boil.json` by default. Using `read` or `r`
 
 ```nolang
-$ boil --read [file/path]
+$ boil read [file/path]
 ? Plate name: foo // The name should not have any spaces! use - or _
 ? Tags (separate by comma ','): bar, barrius mcbar, barring
 ? Make package public (anyone can see and download it)? y
