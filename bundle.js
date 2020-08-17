@@ -359,8 +359,6 @@ var template$1 = /*#__PURE__*/Object.freeze({
 
 var cmd = { a, read, template: template$1 };
 
-require("dotenv").config();
-
 const beans = async () => {
   await load();
   yargs

@@ -1,5 +1,3 @@
-require("dotenv").config();
-
 import yargs from "yargs";
 import cmd from "./commands";
 import { load } from "./config";

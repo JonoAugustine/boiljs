@@ -13,12 +13,7 @@
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
-  "keywords": [
-    "configuration",
-    "cli",
-    "command-line",
-    "project"
-  ],
+  "keywords": ["configuration", "cli", "command-line", "project"],
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
   "bugs": {
@@ -30,7 +25,6 @@
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^9.0.0",
-    "dotenv": "^8.2.0",
     "mocha": "^8.1.1",
     "rollup": "^2.26.3"
   },
