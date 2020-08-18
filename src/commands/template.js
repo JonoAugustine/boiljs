@@ -1,48 +1,44 @@
-// Template file generation Command
+import * as files from "../file";
+import { TEMPLATE_DEFAULT_NAME } from "../constants";
+import { defaults } from "../config";
 
-const ora = require("ora");
-const file = require("../file");
-const { userconfig } = require("../config");
-const { PackageJson, Defaults } = require("../models");
+const template = {
+  version: "1.0.0",
+  description: "",
+  main: "index.js",
+  scripts: {
+    start: "node ./index.js",
+  },
+  author: "",
+  license: "ISC",
+  dependencies: {},
+  devDependencies: {},
+};
 
-/** Template command name */
-const command = "template";
-/** Template command aliases */
-const aliases = ["t", "T"];
+const generateTemplate = async () => {
+  await files.writeLocal(
+    TEMPLATE_DEFAULT_NAME,
+    JSON.stringify(
+      {
+        ...template,
+        ...defaults,
+      },
+      null,
+      2
+    )
+  );
+
+  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`);
+};
+
+/** Template command invocation */
+export const command = ["template", "t", "T"];
 
 /** Template command description */
-const describe = `generates a new template file called "${process.env.FILE_TEMPLATE}"`;
+export const describe =
+  "Creates a new file called .template.boil.json to be" +
+  " edited and used by boil to make a new plate";
 
-/** no addition options */
-const builder = {};
+export const builder = {};
 
-/**
- * @returns {*} Blank package.json object with user defaults filled in.
- *
- * @since 0.1.0
- * @author Jonathan Augustine
- */
-const getFilledTemplate = () => {
-  let out = { ...PackageJson(), ...(userconfig.defaults || {}) };
-
-  delete out.boil_meta;
-
-  return out;
-};
-
-const handler = async () => {
-  const spinner = ora(
-    `Generating template file at "${process.env.FILE_TEMPLATE}"`
-  ).start();
-
-  try {
-    await file.save(process.env.FILE_TEMPLATE, getFilledTemplate());
-  } catch (error) {
-    spinner.stopAndPersist({ text: "Err while creating Template file" });
-    return console.error(error);
-  }
-
-  return spinner.stopAndPersist({ text: "Template file created" });
-};
-
-module.exports = { command, aliases, describe, builder, handler };
+export const handler = () => generateTemplate();

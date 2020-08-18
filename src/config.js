@@ -1,74 +1,37 @@
-const { UserConfig, Auth } = require("./models");
-const file = require("./file");
+import * as files from "./file";
 
-let userconfig = new UserConfig();
+const F_DEFAULTS = "defaults.boil.json";
+const F_PLATES = "plates.boil.json";
+const F_USER = "user.boil.json";
 
-//
-// Local functions
-//
+export let defaults = null;
+export let plates = null;
+export let user = null;
 
-/**
- * Attempts to load local `.config` file.
- *
- * @returns {Promise<UserConfig>} Returns a userconfig loaded from local `.config` or
- * NULL if no local config is found.
- *
- * @since 0.1.0
- * @author Jonathan Augustine
- */
-const loadLocalConfig = async () => {
-  // Attempt to read the local config
-  const result = await file.readRoot(process.env.FILE_CONFIG);
-
-  // If the config was found and read, attempt to parse it
-  if (typeof result === "string") {
-    try {
-      return JSON.parse(result);
-    } catch (error) {
-      // If the parsing fails, warn and return null
-      console.error("Failed to parse local config.");
-    }
+export const load = async () => {
+  if (!defaults && (await files.existsHome(F_DEFAULTS))) {
+    defaults = JSON.parse(await files.readHome(F_DEFAULTS));
   }
-  // If the config was not found, return null
-  else return null;
-};
 
-/**
- * Attempts to save the userconfig to the local `.config` file.
- *
- * @returns {Promise<boolean>} `true` if successfull.
- *
- * @since 0.1.0
- * @author Jonathan Augustine
- */
-const saveConfigLocally = async () => {
-  try {
-    await file.saveRoot(process.env.FILE_CONFIG, userconfig);
-    return true;
-  } catch (error) {
-    console.error(error);
-    return false;
+  if (!plates && (await files.existsHome(F_PLATES))) {
+    plates = JSON.parse(await files.readHome(F_PLATES));
+  }
+
+  if (!user && (await files.existsHome(F_USER))) {
+    user = JSON.parse(await files.readHome(F_USER));
   }
 };
 
-//
-// Remote functions
-//
+export const addPlate = (plate) => {
+  plates.push(plate);
+  return files.writeHome(F_PLATES, JSON.stringify(plates));
+};
 
-/**
- * Attempts to load remote config data.
- *
- * @returns {Promise<UserConfig>} Returns a userconfig loaded from local `.config` or
- * NULL if no local config is found.
- *
- * @since 0.1.0
- * @author Jonathan Augustine
- */
-const loadRemoteConfig = async () => null; // TODO Load Remote Config
-
-module.exports = {
-  userconfig,
-  loadLocalConfig,
-  saveConfigLocally,
-  loadRemoteConfig,
+export const setDefaults = async (defaults) => {
+  return files
+    .writeHome(F_DEFAULTS, JSON.stringify(defaults))
+    .then((success) => {
+      if (success) defaults = defaults;
+      return success;
+    });
 };

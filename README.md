@@ -4,7 +4,7 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 
 ## Installing
 
-``npm i -g boil``
+``npm i -g @jonoaugustine/boil``
 
 ---
 
@@ -19,6 +19,7 @@ template file with `template` or `T`:
 
 ```nolang
 $ boil template
+> Template file created
 ```
 
 Boil will create a new file called `.template.boil.json`, open up your
@@ -44,10 +45,10 @@ Edit this file to your liking and then return to the command line.
 
 Next we'll tell boil to ingest the template and it will ask for some setup
 information. You can optionally pass in your own file, but it will look for
-`.template.boil.json` by default. Using `read` or `-R`
+`.template.boil.json` by default. Using `read` or `r`
 
 ```nolang
-$ boil --read [file/path]
+$ boil read [file/path]
 ? Plate name: foo // The name should not have any spaces! use - or _
 ? Tags (separate by comma ','): bar, barrius mcbar, barring
 ? Make package public (anyone can see and download it)? y
@@ -90,33 +91,54 @@ $ boil a [plate-name] [folder-name]
 
 ## Setting Defaults
 
-One of the best parts of Boiling is setting defaults to fill in your Plates!
+One of the best parts of Boiling is setting defaults to pre-fill in your templates!
 Let's setup our defaults:
 
+First let's generate a template like before:
+
 ```nolang
-$ boil <default|d>
+$ boil template
+```
+
+Edit the template file to your liking and then use the set option to save the
+template as your new defaults:
+
+```nolang
+$ boil defaults set
+```
+
+Defaults are used to pre-fill generated plate templates each time you use
+`boil template` so you can skip even more repetition!
+
+---
+
+### Config (WIP)
+
+Boil save you data in config files at the root directory. There are three config files:
+`plates.boil.json`, `user.boil.json`, and `defaults.boil.json`.
+
+You can access the config files through boil with the `config` command.
+
+```nolang
+$ boil config
+? What would you like to do?
+> delete all configs
 ```
 
 ---
 
-
-### Help
-
-#### Deleting your configuration & data
-
-To delete your local `.config`, use the following command:
-
-```nolang
-$ boil config --delete
-```
+### Syncronizing (WIP)
 
 ---
 
 ## Roadmap
 
-- user logins
+- firebase auth
+  - saving login credentials
+- config commands
+- settings defaults
 - syncronizing
   - Pubilcising local plates
-- locally save public plates
-<a id="#FOOTER_!"></a>
-- Better ingesting (waiting on an inquirer fix for gitbash)
+  - locally save public plates
+- User
+  - favoriting plates

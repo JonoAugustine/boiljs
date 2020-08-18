@@ -1,23 +1,23 @@
 {
-  "name": "boil",
-  "version": "0.1.0",
+  "name": "@jonoaugustine/boil",
+  "version": "0.2.5",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
-    "test": "jest ./spec/",
-    "start": "node ./src/index.js"
+    "test": "mocha ./spec --exit --coverage",
+    "start": "node ./src/index.js",
+    "build": "rollup --config && node ./addbin.js",
+    "prepublishOnly": "node bumper.js"
   },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
   "keywords": [
-    "configure",
+    "configuration",
     "cli",
     "command-line",
-    "shareable",
-    "sync",
-    "syncronized"
+    "project"
   ],
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
@@ -26,17 +26,16 @@
   },
   "homepage": "https://boil.herokuapp.com/",
   "bin": {
-    "boil": "src/index.js"
+    "boil": "bundle.js"
   },
   "devDependencies": {
-    "jest": "^24.9.0"
+    "@rollup/plugin-node-resolve": "^9.0.0",
+    "mocha": "^8.1.1",
+    "rollup": "^2.26.3"
   },
   "dependencies": {
     "@hapi/joi": "^17.0.0",
-    "axios": "^0.19.0",
-    "dotenv": "^8.2.0",
     "inquirer": "^7.0.3",
-    "ora": "^4.0.3",
-    "yargs": "^15.3.1"
+    "yargs": "^15.1.0"
   }
 }
