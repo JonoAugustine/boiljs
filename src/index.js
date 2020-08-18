@@ -10,6 +10,7 @@ const beans = async () => {
     .command(cmd.read)
     .command(cmd.a)
     .command(cmd.defaults)
+    .command(cmd.login)
     .help().argv;
 };
 

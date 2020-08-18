@@ -1,6 +1,7 @@
 import * as a from "./a";
+import * as defaults from "./defaults";
+import * as login from "./login";
 import * as read from "./read";
 import * as template from "./template";
-import * as defaults from "./defaults";
 
-export default { a, read, template, defaults };
+export default { a, defaults, login, read, template };

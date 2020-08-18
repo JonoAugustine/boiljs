@@ -1,4 +1,7 @@
 import * as files from "./file";
+import firebase from "firebase";
+import "firebase/auth";
+import "firebase/firestore";
 
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
@@ -6,6 +9,14 @@ const F_USER = "user.boil.json";
 
 export let defaults = null;
 export let plates = null;
+
+/**
+ * @type {{
+    username: string,
+    email: string,
+    password: string,
+  }}
+ */
 export let user = null;
 
 export const load = async () => {
@@ -19,6 +30,10 @@ export const load = async () => {
 
   if (!user && (await files.existsHome(F_USER))) {
     user = JSON.parse(await files.readHome(F_USER));
+
+    if (user.email && user.password) {
+      await auth.signInWithEmailAndPassword(user.email, user.password);
+    }
   }
 };
 
@@ -34,4 +49,8 @@ export const setDefaults = async (defaults) => {
       if (success) defaults = defaults;
       return success;
     });
+};
+
+export const login = async (email, password) => {
+
 };
