@@ -12,7 +12,7 @@ export const builder = {
 };
 
 export const handler = async (args) => {
-  if (config.plates.length === 0) {
+  if (!config.plates || config.plates.length === 0) {
     // TODO Better info in msg
     return console.log("No plates available. Please create a plate.");
   }

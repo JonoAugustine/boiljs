@@ -2,12 +2,15 @@
 
 'use strict';
 
-function _interopDefault (ex) { return (ex && (typeof ex === 'object') && 'default' in ex) ? ex['default'] : ex; }
-
-var yargs = _interopDefault(require('yargs'));
+var yargs = require('yargs');
 var fs = require('fs');
 var path = require('path');
-var inq = _interopDefault(require('inquirer'));
+var inq = require('inquirer');
+
+function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
+
+var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
+var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
 
 /**
  * Reads a file relative to the invocation directory.
@@ -170,13 +173,13 @@ const builder = {
 };
 
 const handler = async (args) => {
-  if (plates.length === 0) {
+  if (!plates || plates.length === 0) {
     // TODO Better info in msg
     return console.log("No plates available. Please create a plate.");
   }
 
   if (!args.plate) {
-    const input = await inq.prompt([
+    const input = await inq__default['default'].prompt([
       {
         type: "list",
         name: "plate",
@@ -260,7 +263,7 @@ const handler$1 = async (args) => {
     return console.log("Failed to read template");
   }
 
-  const input = await inq.prompt([
+  const input = await inq__default['default'].prompt([
     {
       type: "input",
       name: "name",
@@ -407,7 +410,7 @@ var cmd = { a, read, template: template$1, defaults: defaults$1 };
 
 const beans = async () => {
   await load();
-  yargs
+  yargs__default['default']
     .scriptName("boil")
     .command(cmd.template)
     .command(cmd.read)
