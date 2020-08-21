@@ -14,7 +14,7 @@ export const load = async () => {
   }
 
   if (!plates && files.existsHome(F_PLATES)) {
-    plates = JSON.parse(files.readHome(F_PLATES));
+    plates = JSON.parse(await files.readHome(F_PLATES));
   }
 
   if (!user && files.existsHome(F_USER)) {
@@ -23,7 +23,11 @@ export const load = async () => {
 };
 
 export const addPlate = (plate) => {
-  plates.push(plate);
+  if (plates) {
+    plates.push(plate);
+  } else {
+    plates = [plate];
+  }
   return files.writeHome(F_PLATES, JSON.stringify(plates));
 };
 

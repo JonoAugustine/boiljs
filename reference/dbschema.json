@@ -1,0 +1,11 @@
+{
+  "users": {},
+  "defaults": {},
+  "plates": {
+    "plate_id": {
+      "name": "(?i)[a-z][a-z0-9_\\-]+",
+      "pid": "",
+      "plate": {}
+    }
+  }
+}

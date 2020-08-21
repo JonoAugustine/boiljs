@@ -8,7 +8,7 @@ export const command = ["a [plate] [folder]", "A"];
 export const describe = "Loads a new project from a user plate";
 
 export const builder = {
-  folder: { optional: true, default: "." },
+  folder: { optional: true, default: null },
 };
 
 export const handler = async (args) => {
@@ -29,16 +29,11 @@ export const handler = async (args) => {
     args.plate = input.plate;
   }
 
-  const plate = config.plates.filter(
-    (p) => p.__boil.plate_name === args.plate
-  )[0];
-
-  delete plate.__boil;
+  const plate = config.plates.filter((p) => p.name === args.plate)[0];
 
   // Create folder
-  if (args.folder !== ".") {
-    await files.createFolderLocal(args.folder);
-  }
+  args.folder = args.folder || plate.name;
+  await files.createFolderLocal(args.folder);
 
   // Create package.json
   await files.writeLocal(
@@ -47,8 +42,8 @@ export const handler = async (args) => {
   );
 
   // Create entry file
-  if (typeof plate.main === "string") {
-    const paths = plate.main.split("/");
+  if (typeof plate.plate.main === "string") {
+    const paths = plate.plate.main.split("/");
     // check if subfolder specified
     let folder = ".";
     if (paths.length > 1) {

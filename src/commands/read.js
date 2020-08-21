@@ -4,7 +4,7 @@ import { TEMPLATE_DEFAULT_NAME } from "../constants";
 import inq from "inquirer";
 
 const readTemplate = async (path) => {
-  return JSON.parse(await files.readLocal(path || TEMPLATE_DEFAULT_NAME));
+  return JSON.parse(await files.readLocal(path));
 };
 
 export const command = ["read [file]", "r", "R"];
@@ -13,7 +13,12 @@ export const describe =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-export const builder = {};
+export const builder = {
+  file: {
+    optional: true,
+    default: TEMPLATE_DEFAULT_NAME,
+  },
+};
 
 export const handler = async (args) => {
   const template = await readTemplate(args.file);
@@ -60,9 +65,12 @@ export const handler = async (args) => {
   }
 
   const plate = {
-    ...template,
-    tags: input.tags.split(/,+/) || [],
-    __boil: { plate_name: input.name, public: input.public },
+    plate: {
+      ...template,
+    },
+    name: input.name,
+    public: input.public,
+    tags: input.tags.split(/,+/).filter((t) => t.length > 0) || [],
   };
 
   if (await config.addPlate(plate)) {

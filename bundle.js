@@ -143,7 +143,7 @@ const load = async () => {
   }
 
   if (!plates && existsHome(F_PLATES)) {
-    plates = JSON.parse(readHome(F_PLATES));
+    plates = JSON.parse(await readHome(F_PLATES));
   }
 
   if (!user && existsHome(F_USER)) {
@@ -152,7 +152,11 @@ const load = async () => {
 };
 
 const addPlate = (plate) => {
-  plates.push(plate);
+  if (plates) {
+    plates.push(plate);
+  } else {
+    plates = [plate];
+  }
   return writeHome(F_PLATES, JSON.stringify(plates));
 };
 
@@ -169,7 +173,7 @@ const command = ["a [plate] [folder]", "A"];
 const describe = "Loads a new project from a user plate";
 
 const builder = {
-  folder: { optional: true, default: "." },
+  folder: { optional: true, default: null },
 };
 
 const handler = async (args) => {
@@ -190,16 +194,11 @@ const handler = async (args) => {
     args.plate = input.plate;
   }
 
-  const plate = plates.filter(
-    (p) => p.__boil.plate_name === args.plate
-  )[0];
-
-  delete plate.__boil;
+  const plate = plates.filter((p) => p.name === args.plate)[0];
 
   // Create folder
-  if (args.folder !== ".") {
-    await createFolderLocal(args.folder);
-  }
+  args.folder = args.folder || plate.name;
+  await createFolderLocal(args.folder);
 
   // Create package.json
   await writeLocal(
@@ -208,8 +207,8 @@ const handler = async (args) => {
   );
 
   // Create entry file
-  if (typeof plate.main === "string") {
-    const paths = plate.main.split("/");
+  if (typeof plate.plate.main === "string") {
+    const paths = plate.plate.main.split("/");
     // check if subfolder specified
     let folder = ".";
     if (paths.length > 1) {
@@ -325,7 +324,7 @@ var login = /*#__PURE__*/Object.freeze({
 });
 
 const readTemplate = async (path) => {
-  return JSON.parse(await readLocal(path || TEMPLATE_DEFAULT_NAME));
+  return JSON.parse(await readLocal(path));
 };
 
 const command$3 = ["read [file]", "r", "R"];
@@ -334,7 +333,12 @@ const describe$3 =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-const builder$3 = {};
+const builder$3 = {
+  file: {
+    optional: true,
+    default: TEMPLATE_DEFAULT_NAME,
+  },
+};
 
 const handler$3 = async (args) => {
   const template = await readTemplate(args.file);
@@ -381,9 +385,12 @@ const handler$3 = async (args) => {
   }
 
   const plate = {
-    ...template,
-    tags: input.tags.split(/,+/) || [],
-    __boil: { plate_name: input.name, public: input.public },
+    plate: {
+      ...template,
+    },
+    name: input.name,
+    public: input.public,
+    tags: input.tags.split(/,+/).filter((t) => t.length > 0) || [],
   };
 
   if (await addPlate(plate)) {
