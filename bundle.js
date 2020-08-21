@@ -1,8 +1,8 @@
 'use strict';
 
 var yargs = require('yargs');
-var fsold = require('fs');
 var path = require('path');
+var fsold = require('fs');
 var firebase = require('firebase/app');
 require('firebase/firestore');
 require('firebase/auth');
@@ -215,10 +215,23 @@ const load = async () => {
 
 const command = ["a [plate] [folder]", "A"];
 
-const describe = "Loads a new project from a user plate";
+const describe =
+  "Loads a new project from a user plate. " +
+  "Will build the project in a folder named after the plate unless specified.";
 
 const builder = {
-  folder: { optional: true, default: null },
+  folder: {
+    default: null,
+    describe: "Folder path to build the new project.",
+    optional: true,
+    type: "string",
+  },
+  plate: {
+    default: null,
+    describe: "The plate to boil",
+    optional: true,
+    type: "string",
+  },
 };
 
 const handler = async (args) => {
@@ -295,7 +308,10 @@ const describe$1 = "View or load new template defaults.";
 const builder$1 = {
   set: {
     default: false,
+    describe:
+      "If set to true, boil will read a template file and set it's contents as the new defaults.",
     optional: true,
+    type: "boolean",
   },
 };
 
@@ -375,8 +391,10 @@ const describe$3 =
 
 const builder$3 = {
   file: {
-    optional: true,
     default: TEMPLATE_DEFAULT_NAME,
+    describe: "File path of the template to read",
+    optional: true,
+    type: "string",
   },
 };
 

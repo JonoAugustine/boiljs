@@ -1,14 +1,27 @@
-import * as files from "../file";
 import { join } from "path";
 import * as config from "../config";
+import * as files from "../file";
 import inq from "inquirer";
 
 export const command = ["a [plate] [folder]", "A"];
 
-export const describe = "Loads a new project from a user plate";
+export const describe =
+  "Loads a new project from a user plate. " +
+  "Will build the project in a folder named after the plate unless specified.";
 
 export const builder = {
-  folder: { optional: true, default: null },
+  folder: {
+    default: null,
+    describe: "Folder path to build the new project.",
+    optional: true,
+    type: "string",
+  },
+  plate: {
+    default: null,
+    describe: "The plate to boil",
+    optional: true,
+    type: "string",
+  },
 };
 
 export const handler = async (args) => {

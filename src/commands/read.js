@@ -15,8 +15,10 @@ export const describe =
 
 export const builder = {
   file: {
-    optional: true,
     default: TEMPLATE_DEFAULT_NAME,
+    describe: "File path of the template to read",
+    optional: true,
+    type: "string",
   },
 };
 

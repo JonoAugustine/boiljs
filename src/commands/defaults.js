@@ -9,7 +9,10 @@ export const describe = "View or load new template defaults.";
 export const builder = {
   set: {
     default: false,
+    describe:
+      "If set to true, boil will read a template file and set it's contents as the new defaults.",
     optional: true,
+    type: "boolean",
   },
 };
 
