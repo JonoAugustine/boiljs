@@ -1,7 +1,4 @@
 import * as files from "./file";
-import firebase from "firebase";
-import "firebase/auth";
-import "firebase/firestore";
 
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
@@ -51,6 +48,4 @@ export const setDefaults = async (defaults) => {
     });
 };
 
-export const login = async (email, password) => {
-
-};
+export const login = async (email, password) => {};

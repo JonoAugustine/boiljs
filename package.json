@@ -6,7 +6,8 @@
   "scripts": {
     "test": "mocha ./spec --exit --coverage",
     "start": "node ./src/index.js",
-    "build": "rollup --config && node ./addbin.js",
+    "build": "rollup --config",
+    "watch": "rollup --config --watch",
     "prepublishOnly": "node bumper.js"
   },
   "repository": {
@@ -35,6 +36,7 @@
   },
   "dependencies": {
     "@hapi/joi": "^17.0.0",
+    "axios": "^0.19.2",
     "inquirer": "^7.0.3",
     "yargs": "^15.1.0"
   }

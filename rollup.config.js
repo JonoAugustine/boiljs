@@ -6,6 +6,6 @@ export default {
     file: "./bundle.js",
     format: "cjs",
   },
-  plugins: [resolve()],
-  external: ["@hapi/joi", "inquirer", "yargs", "fs", "path"],
+  plugins: [resolve({ dedupe: ["commands"] })],
+  external: ["@hapi/joi", "inquirer", "yargs", "fs", "path", "axios"],
 };

@@ -1,4 +1,5 @@
 import * as config from "../config";
+import * as firebase from "../firebase";
 
 export const command = ["login <email> <password>", "auth"];
 
@@ -10,9 +11,14 @@ export const builder = {
 };
 
 export const handler = async (args) => {
-  const user = await config.login(args.email, args.password);
+  const token = await firebase
+    .signIn(args.email, args.password)
+    .catch(() => firebase.signUp(args.email, args.password))
+    .catch((e) => console.log("Login failed\n", e.response.data.error.message));
 
-  if (user) {
-    console.log("Logged in as " + user.email);
+  if (token.email) {
+    console.log("Logged in as " + token.email);
+  } else {
+    console.log("Login failed");
   }
 };

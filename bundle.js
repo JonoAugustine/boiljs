@@ -1,16 +1,16 @@
-#!/usr/bin/env node
-
 'use strict';
 
 var yargs = require('yargs');
 var fs = require('fs');
 var path = require('path');
 var inq = require('inquirer');
+var axios = require('axios');
 
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
 var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
+var axios__default = /*#__PURE__*/_interopDefaultLegacy(axios);
 
 /**
  * Reads a file relative to the invocation directory.
@@ -135,6 +135,14 @@ const F_USER = "user.boil.json";
 
 let defaults = null;
 let plates = null;
+
+/**
+ * @type {{
+    username: string,
+    email: string,
+    password: string,
+  }}
+ */
 let user = null;
 
 const load = async () => {
@@ -148,6 +156,10 @@ const load = async () => {
 
   if (!user && (await existsHome(F_USER))) {
     user = JSON.parse(await readHome(F_USER));
+
+    if (user.email && user.password) {
+      await auth.signInWithEmailAndPassword(user.email, user.password);
+    }
   }
 };
 
@@ -244,19 +256,130 @@ var a = /*#__PURE__*/Object.freeze({
  */
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
+const command$1 = ["defaults [set]", "d", "D"];
+
+const describe$1 = "View or load new template defaults.";
+
+const builder$1 = {
+  set: {
+    default: false,
+    optional: true,
+  },
+};
+
+const handler$1 = async (args) => {
+  if (args.set) {
+    const template = await readLocal(TEMPLATE_DEFAULT_NAME);
+    if (await setDefaults(JSON.parse(template))) {
+      console.log("Defaults saved.");
+    } else {
+      return console.log("Failed to save defaults");
+    }
+
+    if (await deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {
+      console.log("template file deleted");
+    }
+  } else {
+    console.log(defaults);
+  }
+};
+
+var defaults$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  command: command$1,
+  describe: describe$1,
+  builder: builder$1,
+  handler: handler$1
+});
+
+const API_KEY = "AIzaSyAf_B7uXoKnjlZd5VxUjkOiDvsOa-rKKO8";
+
+/**
+ * @type {{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}}
+ */
+let token = null;
+
+/**
+ *
+ * @param {string} username
+ * @param {string} password
+ */
+const signIn = async (email, password) => {
+  return axios__default['default']
+    .post(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
+      { email, password, returnSecureToken: true },
+      { headers: { "Content-Type": "application/json" } }
+    )
+    .then((r) => {
+      token = r.data;
+      return token;
+    });
+};
+
+/**
+ *
+ * @param {string} email
+ * @param {string} password
+ * @returns {Promise<{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}>}
+ */
+const signUp = async (email, password) => {
+  return axios__default['default']
+    .post(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`,
+      { email, password, returnSecureToken: true },
+      { headers: { "Content-Type": "application/json" } }
+    )
+    .then((r) => {
+      token = r.data;
+      return token;
+    });
+};
+
+// TODO profile settings API functions
+
+const command$2 = ["login <email> <password>", "auth"];
+
+const describe$2 = "Set login credentials";
+
+const builder$2 = {
+  email: { optional: false },
+  password: { optional: false },
+};
+
+const handler$2 = async (args) => {
+  const token = await signIn(args.email, args.password)
+    .catch(() => signUp(args.email, args.password))
+    .catch((e) => console.log("Login failed\n", e.response.data.error.message));
+
+  if (token.email) {
+    console.log("Logged in as " + token.email);
+  } else {
+    console.log("Login failed");
+  }
+};
+
+var login = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  command: command$2,
+  describe: describe$2,
+  builder: builder$2,
+  handler: handler$2
+});
+
 const readTemplate = async (path) => {
   return JSON.parse(await readLocal(path || TEMPLATE_DEFAULT_NAME));
 };
 
-const command$1 = ["read [file]", "r", "R"];
+const command$3 = ["read [file]", "r", "R"];
 
-const describe$1 =
+const describe$3 =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-const builder$1 = {};
+const builder$3 = {};
 
-const handler$1 = async (args) => {
+const handler$3 = async (args) => {
   const template = await readTemplate(args.file);
 
   if (!template) {
@@ -315,10 +438,10 @@ const handler$1 = async (args) => {
 
 var read = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$1,
-  describe: describe$1,
-  builder: builder$1,
-  handler: handler$1
+  command: command$3,
+  describe: describe$3,
+  builder: builder$3,
+  handler: handler$3
 });
 
 const template = {
@@ -351,62 +474,26 @@ const generateTemplate = async () => {
 };
 
 /** Template command invocation */
-const command$2 = ["template", "t", "T"];
+const command$4 = ["template", "t", "T"];
 
 /** Template command description */
-const describe$2 =
+const describe$4 =
   "Creates a new file called .template.boil.json to be" +
   " edited and used by boil to make a new plate";
 
-const builder$2 = {};
+const builder$4 = {};
 
-const handler$2 = () => generateTemplate();
+const handler$4 = () => generateTemplate();
 
 var template$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$2,
-  describe: describe$2,
-  builder: builder$2,
-  handler: handler$2
+  command: command$4,
+  describe: describe$4,
+  builder: builder$4,
+  handler: handler$4
 });
 
-const command$3 = ["defaults [set]", "d", "D"];
-
-const describe$3 = "View or load new template defaults.";
-
-const builder$3 = {
-  set: {
-    default: false,
-    optional: true,
-  },
-};
-
-const handler$3 = async (args) => {
-  if (args.set) {
-    const template = await readLocal(TEMPLATE_DEFAULT_NAME);
-    if (await setDefaults(JSON.parse(template))) {
-      console.log("Defaults saved.");
-    } else {
-      return console.log("Failed to save defaults");
-    }
-
-    if (await deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {
-      console.log("template file deleted");
-    }
-  } else {
-    console.log(defaults);
-  }
-};
-
-var defaults$1 = /*#__PURE__*/Object.freeze({
-  __proto__: null,
-  command: command$3,
-  describe: describe$3,
-  builder: builder$3,
-  handler: handler$3
-});
-
-var cmd = { a, read, template: template$1, defaults: defaults$1 };
+var cmd = { a, defaults: defaults$1, login, read, template: template$1 };
 
 const beans = async () => {
   await load();
@@ -416,6 +503,7 @@ const beans = async () => {
     .command(cmd.read)
     .command(cmd.a)
     .command(cmd.defaults)
+    .command(cmd.login)
     .help().argv;
 };
 
