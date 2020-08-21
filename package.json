@@ -6,7 +6,7 @@
   "scripts": {
     "test": "mocha ./spec --exit --coverage",
     "start": "node ./src/index.js",
-    "build": "rollup --config && node addbin.js",
+    "build": "rollup --config",
     "watch": "rollup --config --watch",
     "prepublishOnly": "node bumper.js && npm run build"
   },
