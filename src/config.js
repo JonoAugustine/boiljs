@@ -69,3 +69,10 @@ export const load = async () => {
     await login(cred.email, cred.password);
   }
 };
+
+/**
+ * Naming is fun
+ */
+export const sync = async () => {
+  // TODO syncronizing
+};

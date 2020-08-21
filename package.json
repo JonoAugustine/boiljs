@@ -1,6 +1,6 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "0.2.8",
+  "version": "0.2.9",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
@@ -14,12 +14,7 @@
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
-  "keywords": [
-    "configuration",
-    "cli",
-    "command-line",
-    "project"
-  ],
+  "keywords": ["configuration", "cli", "command-line", "project"],
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
   "bugs": {
@@ -27,7 +22,7 @@
   },
   "homepage": "https://boil.herokuapp.com/",
   "bin": {
-    "boil": "bundle.js"
+    "boil": "exec.js"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^9.0.0",

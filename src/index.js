@@ -2,7 +2,7 @@ import yargs from "yargs";
 import cmd from "./commands";
 import { load } from "./config";
 
-const beans = async () => {
+export const beans = async () => {
   await load();
   yargs
     .scriptName("boil")
@@ -14,5 +14,3 @@ const beans = async () => {
     .command(cmd.template)
     .help().argv;
 };
-
-beans().catch((e) => console.log(e));

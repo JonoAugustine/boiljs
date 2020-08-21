@@ -1,4 +1,8 @@
+#!/usr/bin/env node
+
 'use strict';
+
+Object.defineProperty(exports, '__esModule', { value: true });
 
 var yargs = require('yargs');
 var path = require('path');
@@ -565,4 +569,4 @@ const beans = async () => {
     .help().argv;
 };
 
-beans().catch((e) => console.log(e));
+exports.beans = beans;
