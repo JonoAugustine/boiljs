@@ -1,7 +1,7 @@
 'use strict';
 
 var yargs = require('yargs');
-var fs = require('fs');
+var fsold = require('fs');
 var path = require('path');
 var inq = require('inquirer');
 var firebase = require('firebase/app');
@@ -11,6 +11,7 @@ require('firebase/auth');
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
+var fsold__default = /*#__PURE__*/_interopDefaultLegacy(fsold);
 var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
 var firebase__default = /*#__PURE__*/_interopDefaultLegacy(firebase);
 
@@ -25,7 +26,7 @@ var firebase__default = /*#__PURE__*/_interopDefaultLegacy(firebase);
  */
 const readLocal = (path$1) => {
   try {
-    return fs.promises.readFile(path.join(process.cwd(), path$1));
+    return fsold.promises.readFile(path.join(process.cwd(), path$1));
   } catch (_) {
     return null;
   }
@@ -44,7 +45,7 @@ const readLocal = (path$1) => {
  */
 const writeLocal = async (path$1, content) => {
   try {
-    await fs.promises.writeFile(path.join(process.cwd(), path$1), content, "utf8");
+    await fsold.promises.writeFile(path.join(process.cwd(), path$1), content, "utf8");
   } catch (_) {
     return false;
   }
@@ -62,7 +63,7 @@ const writeLocal = async (path$1, content) => {
  */
 const deleteFileLocal = async (path$1) => {
   try {
-    return fs.promises.unlink(path.join(process.cwd(), path$1));
+    return fsold.promises.unlink(path.join(process.cwd(), path$1));
   } catch (error) {
     return null;
   }
@@ -76,7 +77,7 @@ const deleteFileLocal = async (path$1) => {
  * @author JonoAugustine
  */
 const createFolderLocal = async (path) => {
-  return fs.promises.mkdir(path, { recursive: true });
+  return fsold.promises.mkdir(path, { recursive: true });
 };
 
 /**
@@ -90,7 +91,7 @@ const createFolderLocal = async (path) => {
  */
 const readHome = (path$1) => {
   try {
-    return fs.promises.readFile(path.join(__dirname, path$1));
+    return fsold.promises.readFile(path.join(__dirname, "..", path$1));
   } catch (_) {
     return null;
   }
@@ -109,7 +110,7 @@ const readHome = (path$1) => {
  */
 const writeHome = async (path$1, content) => {
   try {
-    await fs.promises.writeFile(path.join(__dirname, path$1), content, "utf8");
+    await fsold.promises.writeFile(path.join(__dirname, "..", path$1), content, "utf8");
   } catch (_) {
     return null;
   }
@@ -119,16 +120,13 @@ const writeHome = async (path$1, content) => {
 /**
  *
  * @param {string} path -  path of file relative to home
- * @returns {Promise<boolean>}
+ * @returns {boolean}
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-const existsHome = async (path) => {
-  return fs.promises
-    .access(path, require("fs").constants.F_OK)
-    .then(() => true)
-    .catch(() => false);
+const existsHome = (path$1) => {
+  return fsold__default['default'].existsSync(path.join(__dirname, "..", path$1));
 };
 
 const F_DEFAULTS = "defaults.boil.json";
@@ -140,15 +138,15 @@ let plates = null;
 let user = null;
 
 const load = async () => {
-  if (!defaults && (await existsHome(F_DEFAULTS))) {
+  if (!defaults && existsHome(F_DEFAULTS)) {
     defaults = JSON.parse(await readHome(F_DEFAULTS));
   }
 
-  if (!plates && (await existsHome(F_PLATES))) {
-    plates = JSON.parse(await readHome(F_PLATES));
+  if (!plates && existsHome(F_PLATES)) {
+    plates = JSON.parse(readHome(F_PLATES));
   }
 
-  if (!user && (await existsHome(F_USER))) {
+  if (!user && existsHome(F_USER)) {
     user = JSON.parse(await readHome(F_USER));
   }
 };

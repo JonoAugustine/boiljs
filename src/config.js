@@ -9,15 +9,15 @@ export let plates = null;
 export let user = null;
 
 export const load = async () => {
-  if (!defaults && (await files.existsHome(F_DEFAULTS))) {
+  if (!defaults && files.existsHome(F_DEFAULTS)) {
     defaults = JSON.parse(await files.readHome(F_DEFAULTS));
   }
 
-  if (!plates && (await files.existsHome(F_PLATES))) {
-    plates = JSON.parse(await files.readHome(F_PLATES));
+  if (!plates && files.existsHome(F_PLATES)) {
+    plates = JSON.parse(files.readHome(F_PLATES));
   }
 
-  if (!user && (await files.existsHome(F_USER))) {
+  if (!user && files.existsHome(F_USER)) {
     user = JSON.parse(await files.readHome(F_USER));
   }
 };

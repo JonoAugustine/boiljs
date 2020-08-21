@@ -1,14 +1,14 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "0.2.6",
+  "version": "0.2.8",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
     "test": "mocha ./spec --exit --coverage",
     "start": "node ./src/index.js",
-    "build": "rollup --config",
+    "build": "rollup --config && node addbin.js",
     "watch": "rollup --config --watch",
-    "prepublishOnly": "node bumper.js"
+    "prepublishOnly": "node bumper.js && npm run build"
   },
   "repository": {
     "type": "git",

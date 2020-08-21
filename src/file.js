@@ -1,4 +1,4 @@
-import { promises as fs } from "fs";
+import fsold, { promises as fs } from "fs";
 import { join } from "path";
 
 /**
@@ -77,7 +77,7 @@ export const createFolderLocal = async (path) => {
  */
 export const readHome = (path) => {
   try {
-    return fs.readFile(join(__dirname, path));
+    return fs.readFile(join(__dirname, "..", path));
   } catch (_) {
     return null;
   }
@@ -96,7 +96,7 @@ export const readHome = (path) => {
  */
 export const writeHome = async (path, content) => {
   try {
-    await fs.writeFile(join(__dirname, path), content, "utf8");
+    await fs.writeFile(join(__dirname, "..", path), content, "utf8");
   } catch (_) {
     return null;
   }
@@ -114,7 +114,7 @@ export const writeHome = async (path, content) => {
  */
 export const deleteFileHome = async (path) => {
   try {
-    return fs.unlink(join(__dirname, path));
+    return fs.unlink(join(__dirname, "..", path));
   } catch (error) {
     return null;
   }
@@ -123,14 +123,11 @@ export const deleteFileHome = async (path) => {
 /**
  *
  * @param {string} path -  path of file relative to home
- * @returns {Promise<boolean>}
+ * @returns {boolean}
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const existsHome = async (path) => {
-  return fs
-    .access(path, require("fs").constants.F_OK)
-    .then(() => true)
-    .catch(() => false);
+export const existsHome = (path) => {
+  return fsold.existsSync(join(__dirname, "..", path));
 };
