@@ -4,13 +4,15 @@ var yargs = require('yargs');
 var fs = require('fs');
 var path = require('path');
 var inq = require('inquirer');
-var axios = require('axios');
+var firebase = require('firebase/app');
+require('firebase/firestore');
+require('firebase/auth');
 
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
 var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
-var axios__default = /*#__PURE__*/_interopDefaultLegacy(axios);
+var firebase__default = /*#__PURE__*/_interopDefaultLegacy(firebase);
 
 /**
  * Reads a file relative to the invocation directory.
@@ -135,14 +137,6 @@ const F_USER = "user.boil.json";
 
 let defaults = null;
 let plates = null;
-
-/**
- * @type {{
-    username: string,
-    email: string,
-    password: string,
-  }}
- */
 let user = null;
 
 const load = async () => {
@@ -156,10 +150,6 @@ const load = async () => {
 
   if (!user && (await existsHome(F_USER))) {
     user = JSON.parse(await readHome(F_USER));
-
-    if (user.email && user.password) {
-      await auth.signInWithEmailAndPassword(user.email, user.password);
-    }
   }
 };
 
@@ -294,49 +284,19 @@ var defaults$1 = /*#__PURE__*/Object.freeze({
 
 const API_KEY = "AIzaSyAf_B7uXoKnjlZd5VxUjkOiDvsOa-rKKO8";
 
-/**
- * @type {{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}}
- */
-let token = null;
+firebase__default['default'].initializeApp({
+  apiKey: API_KEY,
+  authDomain: "boilnpm.firebaseapp.com",
+  databaseURL: "https://boilnpm.firebaseio.com",
+  projectId: "boilnpm",
+  storageBucket: "boilnpm.appspot.com",
+  messagingSenderId: "633433191704",
+  appId: "1:633433191704:web:70af5e54be4fc755475a6d",
+  measurementId: "G-QDTPYXEPVJ",
+});
 
-/**
- *
- * @param {string} username
- * @param {string} password
- */
-const signIn = async (email, password) => {
-  return axios__default['default']
-    .post(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
-      { email, password, returnSecureToken: true },
-      { headers: { "Content-Type": "application/json" } }
-    )
-    .then((r) => {
-      token = r.data;
-      return token;
-    });
-};
-
-/**
- *
- * @param {string} email
- * @param {string} password
- * @returns {Promise<{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}>}
- */
-const signUp = async (email, password) => {
-  return axios__default['default']
-    .post(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`,
-      { email, password, returnSecureToken: true },
-      { headers: { "Content-Type": "application/json" } }
-    )
-    .then((r) => {
-      token = r.data;
-      return token;
-    });
-};
-
-// TODO profile settings API functions
+const db = firebase__default['default'].firestore();
+const auth = firebase__default['default'].auth();
 
 const command$2 = ["login <email> <password>", "auth"];
 
@@ -347,16 +307,15 @@ const builder$2 = {
   password: { optional: false },
 };
 
-const handler$2 = async (args) => {
-  const token = await signIn(args.email, args.password)
-    .catch(() => signUp(args.email, args.password))
-    .catch((e) => console.log("Login failed\n", e.response.data.error.message));
+const handler$2 = async ({ email, password }) => {
+  const cred = await auth
+    .signInWithEmailAndPassword(email, password)
+    .catch((e) => {
+      console.log("Login failed", e.message);
+    });
 
-  if (token.email) {
-    console.log("Logged in as " + token.email);
-  } else {
-    console.log("Login failed");
-  }
+  console.log("Logged in as " + cred.user.email);
+  process.exit();
 };
 
 var login = /*#__PURE__*/Object.freeze({

@@ -6,14 +6,6 @@ const F_USER = "user.boil.json";
 
 export let defaults = null;
 export let plates = null;
-
-/**
- * @type {{
-    username: string,
-    email: string,
-    password: string,
-  }}
- */
 export let user = null;
 
 export const load = async () => {
@@ -27,10 +19,6 @@ export const load = async () => {
 
   if (!user && (await files.existsHome(F_USER))) {
     user = JSON.parse(await files.readHome(F_USER));
-
-    if (user.email && user.password) {
-      await auth.signInWithEmailAndPassword(user.email, user.password);
-    }
   }
 };
 
@@ -47,5 +35,3 @@ export const setDefaults = async (defaults) => {
       return success;
     });
 };
-
-export const login = async (email, password) => {};

@@ -1,47 +1,19 @@
-import axios from "axios";
+import firebase from "firebase/app";
+import "firebase/firestore";
+import "firebase/auth";
 
 const API_KEY = "AIzaSyAf_B7uXoKnjlZd5VxUjkOiDvsOa-rKKO8";
 
-/**
- * @type {{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}}
- */
-let token = null;
+firebase.initializeApp({
+  apiKey: API_KEY,
+  authDomain: "boilnpm.firebaseapp.com",
+  databaseURL: "https://boilnpm.firebaseio.com",
+  projectId: "boilnpm",
+  storageBucket: "boilnpm.appspot.com",
+  messagingSenderId: "633433191704",
+  appId: "1:633433191704:web:70af5e54be4fc755475a6d",
+  measurementId: "G-QDTPYXEPVJ",
+});
 
-/**
- *
- * @param {string} username
- * @param {string} password
- */
-export const signIn = async (email, password) => {
-  return axios
-    .post(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${API_KEY}`,
-      { email, password, returnSecureToken: true },
-      { headers: { "Content-Type": "application/json" } }
-    )
-    .then((r) => {
-      token = r.data;
-      return token;
-    });
-};
-
-/**
- *
- * @param {string} email
- * @param {string} password
- * @returns {Promise<{idToken: string, email: string, refreshToken: string, expiresin: string, localId: string, regestered: boolean}>}
- */
-export const signUp = async (email, password) => {
-  return axios
-    .post(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${API_KEY}`,
-      { email, password, returnSecureToken: true },
-      { headers: { "Content-Type": "application/json" } }
-    )
-    .then((r) => {
-      token = r.data;
-      return token;
-    });
-};
-
-// TODO profile settings API functions
+export const db = firebase.firestore();
+export const auth = firebase.auth();

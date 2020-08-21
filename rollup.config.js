@@ -6,6 +6,15 @@ export default {
     file: "./bundle.js",
     format: "cjs",
   },
-  plugins: [resolve({ dedupe: ["commands"] })],
-  external: ["@hapi/joi", "inquirer", "yargs", "fs", "path", "axios"],
+  plugins: [resolve({ dedupe: ["commands"], mainFields: ["main", "module"] })],
+  external: [
+    "@hapi/joi",
+    "inquirer",
+    "yargs",
+    "fs",
+    "path",
+    "firebase/app",
+    "firebase/auth",
+    "firebase/firestore",
+  ],
 };
