@@ -1,12 +1,55 @@
 import * as files from "./file";
+import { auth } from "./firebase";
 
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
+const F_CRED = "cred.boil.json";
 
 export let defaults = null;
 export let plates = null;
 export let user = null;
+export let cred = null;
+
+export const addPlate = (plate) => {
+  if (plates) {
+    plates.push(plate);
+  } else {
+    plates = [plate];
+  }
+  return files.writeHome(F_PLATES, JSON.stringify(plates));
+};
+
+export const setDefaults = async (nDefaults) => {
+  return files
+    .writeHome(F_DEFAULTS, JSON.stringify(nDefaults))
+    .then((success) => {
+      if (success) defaults = nDefaults;
+      return success;
+    });
+};
+
+export const login = async (email, password) => {
+  try {
+    const cred = await auth.signInWithEmailAndPassword(email, password);
+    files.writeHome(F_CRED, JSON.stringify({ email, password }));
+    return cred;
+  } catch (e) {
+    console.log("Login failed |", e.message);
+    return null;
+  }
+};
+
+export const signup = async (email, password) => {
+  try {
+    const cred = await auth.createUserWithEmailAndPassword(email, password);
+    files.writeHome(F_CRED, JSON.stringify({ email, password }));
+    return cred;
+  } catch (e) {
+    console.log("Login failed |", e.message);
+    return null;
+  }
+};
 
 export const load = async () => {
   if (!defaults && files.existsHome(F_DEFAULTS)) {
@@ -20,22 +63,9 @@ export const load = async () => {
   if (!user && files.existsHome(F_USER)) {
     user = JSON.parse(await files.readHome(F_USER));
   }
-};
 
-export const addPlate = (plate) => {
-  if (plates) {
-    plates.push(plate);
-  } else {
-    plates = [plate];
+  if (!cred && files.existsHome(F_CRED)) {
+    cred = JSON.parse(await files.readHome(F_CRED));
+    await login(cred.email, cred.password);
   }
-  return files.writeHome(F_PLATES, JSON.stringify(plates));
-};
-
-export const setDefaults = async (defaults) => {
-  return files
-    .writeHome(F_DEFAULTS, JSON.stringify(defaults))
-    .then((success) => {
-      if (success) defaults = defaults;
-      return success;
-    });
 };

@@ -1,11 +1,32 @@
 {
-  "users": {},
-  "defaults": {},
+  "users": {
+    "{user_id}": {
+      "username": "(?i)[a-z][a-z0-9_\\-]{2,30}"
+    }
+  },
+  "keys": {
+    "{user_id}": {
+      "key_name": "key"
+    }
+  },
+  "defaults": {
+    "{user_id}": {}
+  },
   "plates": {
-    "plate_id": {
-      "name": "(?i)[a-z][a-z0-9_\\-]+",
+    "{plate_id}": {
+      "name": "(?i)[a-z][a-z0-9_\\-]{2,50}",
       "pid": "",
-      "plate": {}
+      "uid": "ownerid",
+      "public": true,
+      "tags": [],
+      "plate": {},
+      "file_tree": {
+        "{name}": {
+          "src": {
+            "index.js": "console.log(\"Hellowo\""
+          }
+        }
+      }
     }
   }
 }
