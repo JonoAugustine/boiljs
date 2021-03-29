@@ -8,18 +8,14 @@
     "start": "node ./src/index.js",
     "build": "rollup --config",
     "watch": "rollup --config --watch",
-    "prepublishOnly": "node bumper.js && npm run build"
+    "prepublishOnly": "node bumper.js && npm run build",
+    "postinstall": "node print.js"
   },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
   },
-  "keywords": [
-    "configuration",
-    "cli",
-    "command-line",
-    "project"
-  ],
+  "keywords": ["configuration", "cli", "command-line", "project"],
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
   "bugs": {

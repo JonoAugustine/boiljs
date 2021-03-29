@@ -1,0 +1,128 @@
+// FUNCTIONS
+
+// TODO
+
+// ROLES
+
+// guest
+CreateRole({
+  name: "guest",
+  privileges: [
+    {
+      resource: Collection("User"),
+      actions: {
+        read: false,
+        create: true,
+      }
+    },
+    {
+      resource: Collection("Plate"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("allUsers"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("allPlates"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("usersByEmail"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Ref(Ref("functions"), "register"),
+      actions: {
+        call: true
+      },
+    },
+    {
+      resource: Ref(Ref("functions"), "login"),
+      actions: {
+        call: true
+      }
+    },
+  ]
+})
+
+// user
+CreateRole({
+  name: "user",
+  memberships: [],
+  privileges: [
+    {
+      resource: Collection("User"),
+      actions: {
+        // Only allow self to read & update
+        read: Query(Lambda("ref", Equals(Identity(), Var("ref")))),
+        write: Query(Lambda("ref", Equals(Identity(), Var("ref")))),
+        create: false
+      }
+    },
+    {
+      resource: Collection("Plate"),
+      actions: {
+        read: true,
+        write: true
+      }
+    },
+    {
+      resource: Index("allUsers"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("allPlates"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("unique_User_email"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resource: Index("unique_Plate_name"),
+      actions: {
+        read: true
+      }
+    },
+    {
+      resources: Ref(Ref("functions"), "createPlate"),
+      actions: {
+        call: true
+      }
+    },
+    {
+      resources: Ref(Ref("functions"), "updatePlate"),
+      actions: {
+        call: Query(
+          Lambda(
+            "input",
+            Let(
+              {
+                plateDoc: Match(
+                  Index("unique_Plate_name"),
+                  Select("name", Var("input"))
+                ),
+                userRef: Select(["data", ])
+              }
+            )
+          )
+        )
+      }
+    }
+  ]
+})

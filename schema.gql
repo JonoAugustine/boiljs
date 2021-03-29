@@ -1,0 +1,149 @@
+"""
+_________________________________
+Authentication
+_________________________________
+"""
+enum UserRole {
+  GENERIC
+  CONTENT_MANAGER
+  ADMIN
+}
+
+type User {
+  email: String! @unique
+  username: String @unique
+  role: UserRole!
+  defaultPackage: Package @embeded
+}
+
+type Query {
+  allUsers: [User!]!
+}
+
+input RegisterInput {
+  email: String!
+  username: String
+  password: String!
+}
+
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+type LoginReturn {
+  token: String!
+  user: User!
+}
+
+input SetRoleInput {
+  email: String!
+  role: UserRole!
+}
+
+input UpdateUserInput {
+  email: String! @unique
+  username: String! @unique
+  defaultPackage: Package @embeded
+}
+
+type Mutation {
+  register(input: RegisterInput!): User! @resolver(name: "register")
+  login(input: LoginInput!): LoginReturn! @resolver(name: "login")
+  logout(allTokens: Boolean): Boolean! @resolver(name: "logout")
+  updateUser(input: UpdateUserInput!): User! @resolver(name: "updateUser")
+  deleteUser(email: String!): Boolean! @resolver(name: "deleteUser")
+  setRole(input: SetRoleInput!): Boolean! @resolver(name: "setRole")
+}
+
+"""
+_________________________________
+Plate
+_________________________________
+"""
+type Repository {
+  type: String
+  url: String
+}
+
+type Dependency {
+  name: String!
+  version: String
+}
+
+# A plate's package.json source
+type Package {
+  name: String
+  author: String
+  version: String
+  description: String
+  main: String
+  scripts: [String!]
+  repository: Repository @embeded
+  author: String
+  license: String
+  bugs: String
+  homepage: String
+  devDependencies: [Dependency!] @embeded
+  dependencies: [Dependency!] @embeded
+}
+
+# File structure types
+type File {
+  name: String!
+  body: String
+}
+
+type Folder {
+  name: String!
+  files: [File!]! @embeded
+  folders: [Folder]! @embeded
+}
+
+type Plate {
+  name: String! @unique
+  user: User! @relation
+  public: Boolean!
+  tags: [String!]!
+  package: Package! @embeded
+  fileStructure: Folder @embeded
+  createdAt: String!
+  updatedAt: String!
+}
+
+type Query {
+  allPlates: [Plate!]!
+}
+
+input PlateInput {
+  name: String!
+  public: Boolean
+  tags: [String!]
+  package: Package @embeded
+  fileStructure: Folder @embeded
+}
+
+type Mutation {
+  createPlate(input: PlateInput!): Plate! @resolver(name: "updatePlate")
+  updatePlate(input: PlateInput!): Plate! @resolver(name: "updatePlate")
+  deletePlate(name: String!): Boolean! @resolver(name: "deletePlate")
+}
+
+#mutation Register {
+#  register(
+#    input: { username: "JonoAugustine", password: "aaa", role: User }
+#  ) {
+#    username
+#    role
+#  }
+#}
+#
+#mutation Login {
+#  login(input: { username: "JonoAugustine", password: "aaa" })
+#}
+#
+#mutation SetRole {
+#  setRole(input: { username: "JonoAugustine", role: ADMIN }) {
+#    role
+#  }
+#}

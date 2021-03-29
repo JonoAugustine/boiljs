@@ -23,7 +23,7 @@
       "file_tree": {
         "{name}": {
           "src": {
-            "index.js": "console.log(\"Hellowo\""
+            "index.js": "console.log(\"Hellowo\")"
           }
         }
       }
