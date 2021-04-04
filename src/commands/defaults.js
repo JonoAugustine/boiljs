@@ -1,10 +1,10 @@
-import * as files from "../file";
-import { TEMPLATE_DEFAULT_NAME } from "../constants";
-import * as config from "../config";
+import * as files from "../file"
+import { TEMPLATE_DEFAULT_NAME } from "../constants"
+import * as dao from "../dao"
 
-export const command = ["defaults [set]", "d", "D"];
+export const command = ["defaults [set]", "d", "D"]
 
-export const describe = "View or load new template defaults.";
+export const describe = "View or load new template defaults."
 
 export const builder = {
   set: {
@@ -14,21 +14,21 @@ export const builder = {
     optional: true,
     type: "boolean",
   },
-};
+}
 
 export const handler = async (args) => {
   if (args.set) {
-    const template = await files.readLocal(TEMPLATE_DEFAULT_NAME);
-    if (await config.setDefaults(JSON.parse(template))) {
-      console.log("Defaults saved.");
+    const template = await files.readLocal(TEMPLATE_DEFAULT_NAME)
+    if (await dao.setDefaults(JSON.parse(template))) {
+      console.log("Defaults saved.")
     } else {
-      return console.log("Failed to save defaults");
+      return console.log("Failed to save defaults")
     }
 
     if (await files.deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {
-      console.log("template file deleted");
+      console.log("template file deleted")
     }
   } else {
-    console.log(config.defaults);
+    console.log(dao.defaults)
   }
-};
+}

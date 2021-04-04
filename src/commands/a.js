@@ -1,5 +1,5 @@
 import { join } from "path"
-import * as config from "../config"
+import * as dao from "../dao"
 import * as files from "../file"
 import inq from "inquirer"
 
@@ -25,7 +25,7 @@ export const builder = {
 }
 
 export const handler = async (args) => {
-  if (!config.plates || config.plates.length === 0) {
+  if (!dao.plates || dao.plates.length === 0) {
     // TODO Better info in msg
     return console.log("No plates available. Please create a plate. try $ boil --help")
   }
@@ -35,14 +35,14 @@ export const handler = async (args) => {
       {
         type: "list",
         name: "plate",
-        choices: config.plates.map((p) => p.name),
+        choices: dao.plates.map((p) => p.name),
       },
     ])
 
     args.plate = input.plate
   }
 
-  const plate = config.plates.filter((p) => p.name === args.plate)[0]
+  const plate = dao.plates.filter((p) => p.name === args.plate)[0]
 
   // Create folder
   args.folder = args.folder || plate.name

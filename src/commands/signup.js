@@ -1,4 +1,4 @@
-import { signup } from "../config";
+import { signup } from "../dao";
 
 export const command = ["signup <email> <password>"];
 

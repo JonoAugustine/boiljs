@@ -361,7 +361,7 @@ const handler$4 = async (args) => {
     if (await setDefaults(JSON.parse(template))) {
       console.log("Defaults saved.");
     } else {
-      return console.log("Failed to save defaults");
+      return console.log("Failed to save defaults")
     }
 
     if (await deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {

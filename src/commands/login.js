@@ -1,4 +1,4 @@
-import { login } from "../config";
+import { login } from "../dao";
 
 export const command = ["login <email> <password>", "auth", "cred"];
 

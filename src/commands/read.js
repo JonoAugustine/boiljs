@@ -1,5 +1,5 @@
 import * as files from "../file"
-import * as config from "../config"
+import * as dao from "../dao"
 import inq from "inquirer"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
 import { Plate } from "../api/models"
@@ -74,6 +74,6 @@ export const handler = async ({ file }) => {
     result.tags.split(/,+/).map(t => t.trim()).filter((t) => t.length > 0) || []
   )
 
-  if (await config.addPlate(plate)) console.log("New plate added!")
+  if (await dao.addPlate(plate)) console.log("New plate added!")
   else console.log("Failed to save new plate :(")
 }
