@@ -5,12 +5,15 @@ Object.defineProperty(exports, '__esModule', { value: true });
 var yargs = require('yargs');
 var path = require('path');
 var fsold = require('fs');
+var axios = require('axios');
+var joi = require('@hapi/joi');
 var inq = require('inquirer');
 
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
 var fsold__default = /*#__PURE__*/_interopDefaultLegacy(fsold);
+var axios__default = /*#__PURE__*/_interopDefaultLegacy(axios);
 var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
 
 /**
@@ -127,6 +130,43 @@ const existsHome = (path$1) => {
   return fsold__default['default'].existsSync(path.join(__dirname, "..", path$1));
 };
 
+/**
+ * Deafult name of the generated template file.
+ */
+const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
+
+const API_URI = process.env.NODE_ENV == ("localhost:7000" ) + "/api/v2";
+
+/**
+ * Register a new user
+ * @param {{email: string, username: string, password: string}} param0 
+ */
+const register = (user) => {
+  return axios__default['default'].post(`${API_URI}/users/register`, user)
+};
+
+/**
+ * Login with email or password
+ * @param {string} identity
+ * @param {string} password
+ */
+const login$2 = (identity, password) => {
+  const email = joi.string().email().validate(identity).value;
+
+  return axios__default['default'].post(`${API_URI}/users/login`, {
+    ...(email ? { email } : { username: identity }),
+    password
+  })
+};
+
+var user$1 = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  register: register,
+  login: login$2
+});
+
+var api = { user: user$1 };
+
 // TODO Rewrite all firebase stuff with new API
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
@@ -134,16 +174,19 @@ const F_USER = "user.boil.json";
 const F_CRED = "cred.boil.json";
 
 let defaults$1 = null;
+/** @type {object[]} */
 let plates = null;
 let user = null;
 let cred = null;
 
+/**
+ * Adds a plate to the working plates array and updates storage
+ * @param {*} plate
+ */
 const addPlate = (plate) => {
-  if (plates) {
-    plates.push(plate);
-  } else {
-    plates = [plate];
-  }
+  if (plates) plates.push(plate);
+  else plates = [plate];
+
   return writeHome(F_PLATES, JSON.stringify(plates))
 };
 
@@ -155,11 +198,12 @@ const setDefaults = async (nDefaults) => {
     })
 };
 
-const login$1 = async (email, password) => {
+const login$1 = async (identity, password) => {
   try {
-    const cred = await auth.signInWithEmailAndPassword(email, password);
-    writeHome(F_CRED, JSON.stringify({ email, password }));
-    return cred
+    const { payload, meta: { token } } = await api.user.login(identity, password);
+    writeHome(F_CRED, token);
+    user = payload;
+    return user
   } catch (e) {
     console.log("Login failed |", e.message);
     return null
@@ -168,9 +212,10 @@ const login$1 = async (email, password) => {
 
 const signup$1 = async (email, password) => {
   try {
-    const cred = await auth.createUserWithEmailAndPassword(email, password);
-    writeHome(F_CRED, JSON.stringify({ email, password }));
-    return cred
+    const { payload, meta: { token } } = await api.user.register({ email, password });
+    writeHome(F_CRED, token);
+    user = payload;
+    return user
   } catch (e) {
     console.log("Login failed |", e.message);
     return null
@@ -191,7 +236,7 @@ const load = async () => {
   }
 
   if (!cred && existsHome(F_CRED)) {
-    cred = JSON.parse(await readHome(F_CRED));
+    cred = await readHome(F_CRED);
     await login$1(cred.email, cred.password);
   }
 };
@@ -279,13 +324,6 @@ var a = /*#__PURE__*/Object.freeze({
   handler: handler$5
 });
 
-/**
- * Deafult name of the generated template file.
- */
-const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
-
-process.env.NODE_ENV == ("localhost:7000" ) + "/api/v2";
-
 const command$4 = ["defaults [set]", "d", "D"];
 
 const describe$4 = "View or load new template defaults.";
@@ -364,8 +402,24 @@ var login = /*#__PURE__*/Object.freeze({
   handler: handler$3
 });
 
+class Plate {
+  /**
+   * 
+   * @param {string} name 
+   * @param {object} pkg 
+   * @param {boolean} isPublic 
+   * @param {string[]} tags 
+   */
+  constructor(name, pkg, isPublic, tags) {
+    this.name = name;
+    this.public = isPublic;
+    this.package = pkg;
+    this.tags = tags;
+  }
+}
+
 const readTemplate = async (path) => {
-  return JSON.parse(await readLocal(path));
+  return JSON.parse(await readLocal(path))
 };
 
 const command$2 = ["read [file]", "r", "R"];
@@ -383,14 +437,14 @@ const builder$2 = {
   },
 };
 
-const handler$2 = async (args) => {
-  const template = await readTemplate(args.file);
+const handler$2 = async ({ file }) => {
+  const template = await readTemplate(file);
 
   if (!template) {
-    return console.log("Failed to read template");
+    return console.log("Failed to read template")
   }
 
-  const input = await inq__default['default'].prompt([
+  const result = await inq__default['default'].prompt([
     {
       type: "input",
       name: "name",
@@ -421,26 +475,21 @@ const handler$2 = async (args) => {
     },
   ]);
 
-  if (input.delete && (await deleteFileLocal(args.file))) {
+  if (result.delete && (await deleteFileLocal(file))) {
     console.log(
       "Failed to delete template. I will still try to complete the command."
     );
   }
 
-  const plate = {
-    plate: {
-      ...template,
-    },
-    name: input.name,
-    public: input.public,
-    tags: input.tags.split(/,+/).filter((t) => t.length > 0) || [],
-  };
+  const plate = new Plate(
+    result.name,
+    template,
+    result.public,
+    result.tags.split(/,+/).map(t => t.trim()).filter((t) => t.length > 0) || []
+  );
 
-  if (await addPlate(plate)) {
-    console.log("New plate added!");
-  } else {
-    console.log("Failed to save new plate :(");
-  }
+  if (await addPlate(plate)) console.log("New plate added!");
+  else console.log("Failed to save new plate :(");
 };
 
 var read = /*#__PURE__*/Object.freeze({

@@ -8,16 +8,19 @@ const F_USER = "user.boil.json"
 const F_CRED = "cred.boil.json"
 
 export let defaults = null
+/** @type {object[]} */
 export let plates = null
 export let user = null
 export let cred = null
 
+/**
+ * Adds a plate to the working plates array and updates storage
+ * @param {*} plate
+ */
 export const addPlate = (plate) => {
-  if (plates) {
-    plates.push(plate)
-  } else {
-    plates = [plate]
-  }
+  if (plates) plates.push(plate)
+  else plates = [plate]
+
   return files.writeHome(F_PLATES, JSON.stringify(plates))
 }
 
@@ -30,11 +33,12 @@ export const setDefaults = async (nDefaults) => {
     })
 }
 
-export const login = async (email, password) => {
+export const login = async (identity, password) => {
   try {
-    const cred = await auth.signInWithEmailAndPassword(email, password)
-    files.writeHome(F_CRED, JSON.stringify({ email, password }))
-    return cred
+    const { payload, meta: { token } } = await api.user.login(identity, password)
+    files.writeHome(F_CRED, token)
+    user = payload
+    return user
   } catch (e) {
     console.log("Login failed |", e.message)
     return null
@@ -43,9 +47,10 @@ export const login = async (email, password) => {
 
 export const signup = async (email, password) => {
   try {
-    const cred = await auth.createUserWithEmailAndPassword(email, password)
-    files.writeHome(F_CRED, JSON.stringify({ email, password }))
-    return cred
+    const { payload, meta: { token } } = await api.user.register({ email, password })
+    files.writeHome(F_CRED, token)
+    user = payload
+    return user
   } catch (e) {
     console.log("Login failed |", e.message)
     return null
@@ -66,7 +71,7 @@ export const load = async () => {
   }
 
   if (!cred && files.existsHome(F_CRED)) {
-    cred = JSON.parse(await files.readHome(F_CRED))
+    cred = await files.readHome(F_CRED)
     await login(cred.email, cred.password)
   }
 }
