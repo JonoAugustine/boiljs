@@ -27,6 +27,4 @@ export const handler = async ({ email, password }) => {
       "If you do not have an account, use the `boil signup` command."
     );
   }
-
-  process.exit();
 };

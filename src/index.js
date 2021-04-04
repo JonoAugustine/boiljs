@@ -1,11 +1,16 @@
 import yargs from "yargs"
 import cmd from "./commands"
 import { load } from "./dao"
+import pkg from "../package.json"
 
 export const beans = async () => {
   await load()
   yargs
     .scriptName("boil")
+    .command("*", "default command", {}, (args) => {
+      if (args._.length === 0) console.log(pkg.name, pkg.version, "\ntry $boil --help")
+      else console.log("No command found that matches given args")
+    })
     .command(cmd.a)
     .command(cmd.defaults)
     .command(cmd.login)

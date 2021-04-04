@@ -1,4 +1,5 @@
 import resolve from "@rollup/plugin-node-resolve"
+import json from "@rollup/plugin-json"
 import pkg from "./package.json"
 
 export default {
@@ -7,7 +8,10 @@ export default {
     file: "./bundle.js",
     format: "cjs",
   },
-  plugins: [resolve({ dedupe: ["commands"], mainFields: ["main", "module"] })],
+  plugins: [
+    resolve({ dedupe: ["commands"], mainFields: ["main", "module"] }),
+    json()
+  ],
   external: [
     "path",
     "fs",

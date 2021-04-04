@@ -419,8 +419,6 @@ const handler$3 = async ({ email, password }) => {
       "If you do not have an account, use the `boil signup` command."
     );
   }
-
-  process.exit();
 };
 
 var login = /*#__PURE__*/Object.freeze({
@@ -513,7 +511,7 @@ var read = /*#__PURE__*/Object.freeze({
   handler: handler$2
 });
 
-const command$1 = ["signup <email> <password>"];
+const command$1 = ["signup <email> <password>", "register"];
 
 const describe$1 = "Create remote account and set saved login credentials";
 
@@ -527,17 +525,17 @@ const builder$1 = {
 };
 
 const handler$1 = async ({ email, password }) => {
-  const cred = await signup$1(email, password);
+  console.log("LOGIN");
+  const user = await signup$1(email, password);
+  console.log("LOGIN B");
 
-  if (cred) {
-    console.log("Logged in as " + cred.user.email);
-  } else {
+  if (user) console.log("Logged in as " + user.user.email);
+  else {
     console.log(
-      "If you already have an account, use the `boil login` command."
+      "Signup failed\n",
+      "If you already have an account, use $ boil login"
     );
   }
-
-  process.exit();
 };
 
 var signup = /*#__PURE__*/Object.freeze({
@@ -599,10 +597,73 @@ var template$1 = /*#__PURE__*/Object.freeze({
 
 var cmd = { a, defaults, login, read, signup, template: template$1 };
 
+var name = "@jonoaugustine/boil";
+var version = "0.2.10";
+var description = "Configurable boilerplate npm project generator";
+var main = "./src/index.js";
+var scripts = {
+	test: "mocha ./spec --exit --coverage",
+	start: "node ./src/index.js",
+	build: "rollup --config",
+	watch: "rollup --config --watch",
+	prepublishOnly: "node bumper.js && npm run build"
+};
+var repository = {
+	type: "git",
+	url: "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
+};
+var keywords = [
+	"configuration",
+	"cli",
+	"command-line",
+	"project"
+];
+var author = "Jonathan Augustine";
+var license = "GPL-3.0";
+var bugs = {
+	url: "https://gitlab.com/boiljs/boil-cli/issues"
+};
+var homepage = "https://boil.herokuapp.com/";
+var bin = {
+	boil: "exec.js"
+};
+var devDependencies = {
+	"@rollup/plugin-json": "^4.1.0",
+	"@rollup/plugin-node-resolve": "^9.0.0",
+	mocha: "^8.1.1",
+	rollup: "^2.26.4"
+};
+var dependencies = {
+	"@hapi/joi": "^17.0.0",
+	axios: "^0.21.1",
+	inquirer: "^7.0.3",
+	yargs: "^15.1.0"
+};
+var pkg = {
+	name: name,
+	version: version,
+	description: description,
+	main: main,
+	scripts: scripts,
+	repository: repository,
+	keywords: keywords,
+	author: author,
+	license: license,
+	bugs: bugs,
+	homepage: homepage,
+	bin: bin,
+	devDependencies: devDependencies,
+	dependencies: dependencies
+};
+
 const beans = async () => {
   await load();
   yargs__default['default']
     .scriptName("boil")
+    .command("*", "default command", {}, (args) => {
+      if (args._.length === 0) console.log(pkg.name, pkg.version, "\ntry $boil --help");
+      else console.log("No command found that matches given args");
+    })
     .command(cmd.a)
     .command(cmd.defaults)
     .command(cmd.login)
