@@ -1,12 +1,12 @@
-import { login } from "../dao";
+import { login } from "../dao"
 
-export const command = ["login <email> <password>", "auth", "cred"];
+export const command = ["login <identity> <password>", "auth", "cred"]
 
-export const describe = "Set saved login credentials";
+export const describe = "Set saved login credentials"
 
 export const builder = {
-  email: {
-    describe: "Account email",
+  identity: {
+    describe: "Account email or username",
     optional: false,
     type: "string",
   },
@@ -15,16 +15,11 @@ export const builder = {
     optional: false,
     type: "string",
   },
-};
+}
 
-export const handler = async ({ email, password }) => {
-  const cred = await login(email, password);
+export const handler = async ({ identity, password }) => {
+  const user = await login(identity, password)
 
-  if (cred) {
-    console.log("Logged in as " + cred.user.email);
-  } else {
-    console.log(
-      "If you do not have an account, use the `boil signup` command."
-    );
-  }
-};
+  if (user) console.log("Logged in as " + (user.username || user.email))
+  else console.log("If you do not have an account, use $ boil signup")
+}

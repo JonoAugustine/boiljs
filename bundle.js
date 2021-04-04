@@ -135,7 +135,7 @@ const existsHome = (path$1) => {
  */
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
-const API_URI = process.env.NODE_ENV == ("localhost:7000" ) + "/api/v2";
+const API_URI = (process.env.NODE_ENV == "development" ? "localhost:7000" : "https://boil.herokuapp.com") + "/api/v2";
 
 /**
  * Register a new user
@@ -193,7 +193,6 @@ let defaults$1 = null;
 /** @type {Plate[]} */
 let plates = null;
 let user = null;
-let cred = null;
 
 /**
  * Adds a plate to the working plates array and updates storage
@@ -214,6 +213,11 @@ const setDefaults = async (nDefaults) => {
     })
 };
 
+const saveUser = async (nUser) => {
+  user = nUser;
+  return writeHome(F_USER, JSON.stringify(nUser))
+};
+
 /**
  * Logs in user and saves auth token locally
  * @param {string} identity username or email
@@ -222,12 +226,12 @@ const setDefaults = async (nDefaults) => {
  */
 const login$1 = async (identity, password) => {
   try {
-    const { payload, meta: { token } } = await api.user.login(identity, password);
+    const { data: { payload, meta: { token } } } = await api.user.login(identity, password);
     writeHome(F_CRED, token);
-    user = payload;
+    if (!await saveUser(payload)) console.log("Failed to update user save file");
     return user
   } catch (e) {
-    console.log("Login failed |", e.message);
+    console.log("Login failed |", e.response ? e.response.data.meta.error : e.message);
     return null
   }
 };
@@ -240,12 +244,12 @@ const login$1 = async (identity, password) => {
  */
 const signup$1 = async (email, password) => {
   try {
-    const { payload, meta: { token } } = await api.user.register({ email, password });
+    const { data: { payload, meta: { token } } } = await api.user.register({ email, password });
     writeHome(F_CRED, token);
-    user = payload;
+    if (!await saveUser(payload)) console.log("Failed to update user save file");
     return user
   } catch (e) {
-    console.log("Login failed |", e.message);
+    console.log("Signup failed |", e.response ? e.response.data.meta.error : e.message);
     return null
   }
 };
@@ -261,11 +265,6 @@ const load = async () => {
 
   if (!user && existsHome(F_USER)) {
     user = JSON.parse(await readHome(F_USER));
-  }
-
-  if (!cred && existsHome(F_CRED)) {
-    cred = await readHome(F_CRED);
-    await login$1(cred.email, cred.password);
   }
 };
 
@@ -392,13 +391,13 @@ var defaults = /*#__PURE__*/Object.freeze({
   handler: handler$4
 });
 
-const command$3 = ["login <email> <password>", "auth", "cred"];
+const command$3 = ["login <identity> <password>", "auth", "cred"];
 
 const describe$3 = "Set saved login credentials";
 
 const builder$3 = {
-  email: {
-    describe: "Account email",
+  identity: {
+    describe: "Account email or username",
     optional: false,
     type: "string",
   },
@@ -409,16 +408,11 @@ const builder$3 = {
   },
 };
 
-const handler$3 = async ({ email, password }) => {
-  const cred = await login$1(email, password);
+const handler$3 = async ({ identity, password }) => {
+  const user = await login$1(identity, password);
 
-  if (cred) {
-    console.log("Logged in as " + cred.user.email);
-  } else {
-    console.log(
-      "If you do not have an account, use the `boil signup` command."
-    );
-  }
+  if (user) console.log("Logged in as " + (user.username || user.email));
+  else console.log("If you do not have an account, use $ boil signup");
 };
 
 var login = /*#__PURE__*/Object.freeze({
@@ -525,17 +519,9 @@ const builder$1 = {
 };
 
 const handler$1 = async ({ email, password }) => {
-  console.log("LOGIN");
   const user = await signup$1(email, password);
-  console.log("LOGIN B");
 
-  if (user) console.log("Logged in as " + user.user.email);
-  else {
-    console.log(
-      "Signup failed\n",
-      "If you already have an account, use $ boil login"
-    );
-  }
+  if (user) console.log("Logged in as " + (user.username || user.email));
 };
 
 var signup = /*#__PURE__*/Object.freeze({
@@ -636,6 +622,7 @@ var devDependencies = {
 var dependencies = {
 	"@hapi/joi": "^17.0.0",
 	axios: "^0.21.1",
+	dotenv: "^8.2.0",
 	inquirer: "^7.0.3",
 	yargs: "^15.1.0"
 };
@@ -656,13 +643,15 @@ var pkg = {
 	dependencies: dependencies
 };
 
+require("dotenv").config();
+
 const beans = async () => {
   await load();
   yargs__default['default']
     .scriptName("boil")
     .command("*", "default command", {}, (args) => {
       if (args._.length === 0) console.log(pkg.name, pkg.version, "\ntry $boil --help");
-      else console.log("No command found that matches given args");
+      else console.log(`No command by the name of "${args._[0]}"\ntry $boil --help`);
     })
     .command(cmd.a)
     .command(cmd.defaults)

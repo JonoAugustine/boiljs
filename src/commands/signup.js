@@ -14,15 +14,7 @@ export const builder = {
 }
 
 export const handler = async ({ email, password }) => {
-  console.log("LOGIN")
   const user = await signup(email, password)
-  console.log("LOGIN B")
 
-  if (user) console.log("Logged in as " + user.user.email)
-  else {
-    console.log(
-      "Signup failed\n",
-      "If you already have an account, use $ boil login"
-    )
-  }
+  if (user) console.log("Logged in as " + (user.username || user.email))
 }

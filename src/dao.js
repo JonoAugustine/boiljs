@@ -34,6 +34,11 @@ export const setDefaults = async (nDefaults) => {
     })
 }
 
+const saveUser = async (nUser) => {
+  user = nUser
+  return files.writeHome(F_USER, JSON.stringify(nUser))
+}
+
 /**
  * Logs in user and saves auth token locally
  * @param {string} identity username or email
@@ -42,12 +47,12 @@ export const setDefaults = async (nDefaults) => {
  */
 export const login = async (identity, password) => {
   try {
-    const { payload, meta: { token } } = await api.user.login(identity, password)
+    const { data: { payload, meta: { token } } } = await api.user.login(identity, password)
     files.writeHome(F_CRED, token)
-    user = payload
+    if (!await saveUser(payload)) console.log("Failed to update user save file")
     return user
   } catch (e) {
-    console.log("Login failed |", e.message)
+    console.log("Login failed |", e.response ? e.response.data.meta.error : e.message)
     return null
   }
 }
@@ -60,12 +65,12 @@ export const login = async (identity, password) => {
  */
 export const signup = async (email, password) => {
   try {
-    const { payload, meta: { token } } = await api.user.register({ email, password })
+    const { data: { payload, meta: { token } } } = await api.user.register({ email, password })
     files.writeHome(F_CRED, token)
-    user = payload
+    if (!await saveUser(payload)) console.log("Failed to update user save file")
     return user
   } catch (e) {
-    console.log("Login failed |", e.message)
+    console.log("Signup failed |", e.response ? e.response.data.meta.error : e.message)
     return null
   }
 }
@@ -81,11 +86,6 @@ export const load = async () => {
 
   if (!user && files.existsHome(F_USER)) {
     user = JSON.parse(await files.readHome(F_USER))
-  }
-
-  if (!cred && files.existsHome(F_CRED)) {
-    cred = await files.readHome(F_CRED)
-    await login(cred.email, cred.password)
   }
 }
 
