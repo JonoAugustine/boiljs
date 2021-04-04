@@ -9,7 +9,7 @@ export const beans = async () => {
     .scriptName("boil")
     .command("*", "default command", {}, (args) => {
       if (args._.length === 0) console.log(pkg.name, pkg.version, "\ntry $boil --help")
-      else console.log("No command found that matches given args")
+      else console.log(`No command by the name of "${args._[0]}"\ntry $boil --help`)
     })
     .command(cmd.a)
     .command(cmd.defaults)
