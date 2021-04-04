@@ -5,16 +5,12 @@ Object.defineProperty(exports, '__esModule', { value: true });
 var yargs = require('yargs');
 var path = require('path');
 var fsold = require('fs');
-var firebase = require('firebase/app');
-require('firebase/firestore');
-require('firebase/auth');
 var inq = require('inquirer');
 
 function _interopDefaultLegacy (e) { return e && typeof e === 'object' && 'default' in e ? e : { 'default': e }; }
 
 var yargs__default = /*#__PURE__*/_interopDefaultLegacy(yargs);
 var fsold__default = /*#__PURE__*/_interopDefaultLegacy(fsold);
-var firebase__default = /*#__PURE__*/_interopDefaultLegacy(firebase);
 var inq__default = /*#__PURE__*/_interopDefaultLegacy(inq);
 
 /**
@@ -131,28 +127,13 @@ const existsHome = (path$1) => {
   return fsold__default['default'].existsSync(path.join(__dirname, "..", path$1));
 };
 
-const API_KEY = "AIzaSyAf_B7uXoKnjlZd5VxUjkOiDvsOa-rKKO8";
-
-firebase__default['default'].initializeApp({
-  apiKey: API_KEY,
-  authDomain: "boilnpm.firebaseapp.com",
-  databaseURL: "https://boilnpm.firebaseio.com",
-  projectId: "boilnpm",
-  storageBucket: "boilnpm.appspot.com",
-  messagingSenderId: "633433191704",
-  appId: "1:633433191704:web:70af5e54be4fc755475a6d",
-  measurementId: "G-QDTPYXEPVJ",
-});
-
-const db = firebase__default['default'].firestore();
-const auth = firebase__default['default'].auth();
-
+// TODO Rewrite all firebase stuff with new API
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
 const F_CRED = "cred.boil.json";
 
-let defaults = null;
+let defaults$1 = null;
 let plates = null;
 let user = null;
 let cred = null;
@@ -163,42 +144,42 @@ const addPlate = (plate) => {
   } else {
     plates = [plate];
   }
-  return writeHome(F_PLATES, JSON.stringify(plates));
+  return writeHome(F_PLATES, JSON.stringify(plates))
 };
 
 const setDefaults = async (nDefaults) => {
   return writeHome(F_DEFAULTS, JSON.stringify(nDefaults))
     .then((success) => {
-      if (success) defaults = nDefaults;
-      return success;
-    });
+      if (success) defaults$1 = nDefaults;
+      return success
+    })
 };
 
-const login = async (email, password) => {
+const login$1 = async (email, password) => {
   try {
     const cred = await auth.signInWithEmailAndPassword(email, password);
     writeHome(F_CRED, JSON.stringify({ email, password }));
-    return cred;
+    return cred
   } catch (e) {
     console.log("Login failed |", e.message);
-    return null;
+    return null
   }
 };
 
-const signup = async (email, password) => {
+const signup$1 = async (email, password) => {
   try {
     const cred = await auth.createUserWithEmailAndPassword(email, password);
     writeHome(F_CRED, JSON.stringify({ email, password }));
-    return cred;
+    return cred
   } catch (e) {
     console.log("Login failed |", e.message);
-    return null;
+    return null
   }
 };
 
 const load = async () => {
-  if (!defaults && existsHome(F_DEFAULTS)) {
-    defaults = JSON.parse(await readHome(F_DEFAULTS));
+  if (!defaults$1 && existsHome(F_DEFAULTS)) {
+    defaults$1 = JSON.parse(await readHome(F_DEFAULTS));
   }
 
   if (!plates && existsHome(F_PLATES)) {
@@ -211,17 +192,17 @@ const load = async () => {
 
   if (!cred && existsHome(F_CRED)) {
     cred = JSON.parse(await readHome(F_CRED));
-    await login(cred.email, cred.password);
+    await login$1(cred.email, cred.password);
   }
 };
 
-const command = ["a [plate] [folder]", "A"];
+const command$5 = ["a [plate] [folder]", "A"];
 
-const describe =
+const describe$5 =
   "Loads a new project from a user plate. " +
   "Will build the project in a folder named after the plate unless specified.";
 
-const builder = {
+const builder$5 = {
   folder: {
     default: null,
     describe: "Folder path to build the new project.",
@@ -236,7 +217,7 @@ const builder = {
   },
 };
 
-const handler = async (args) => {
+const handler$5 = async (args) => {
   if (!plates || plates.length === 0) {
     // TODO Better info in msg
     return console.log("No plates available. Please create a plate.");
@@ -292,10 +273,10 @@ const handler = async (args) => {
 
 var a = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command,
-  describe: describe,
-  builder: builder,
-  handler: handler
+  command: command$5,
+  describe: describe$5,
+  builder: builder$5,
+  handler: handler$5
 });
 
 /**
@@ -303,11 +284,13 @@ var a = /*#__PURE__*/Object.freeze({
  */
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
-const command$1 = ["defaults [set]", "d", "D"];
+process.env.NODE_ENV == ("localhost:7000" ) + "/api/v2";
 
-const describe$1 = "View or load new template defaults.";
+const command$4 = ["defaults [set]", "d", "D"];
 
-const builder$1 = {
+const describe$4 = "View or load new template defaults.";
+
+const builder$4 = {
   set: {
     default: false,
     describe:
@@ -317,7 +300,7 @@ const builder$1 = {
   },
 };
 
-const handler$1 = async (args) => {
+const handler$4 = async (args) => {
   if (args.set) {
     const template = await readLocal(TEMPLATE_DEFAULT_NAME);
     if (await setDefaults(JSON.parse(template))) {
@@ -330,23 +313,23 @@ const handler$1 = async (args) => {
       console.log("template file deleted");
     }
   } else {
-    console.log(defaults);
+    console.log(defaults$1);
   }
 };
 
-var defaults$1 = /*#__PURE__*/Object.freeze({
+var defaults = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$1,
-  describe: describe$1,
-  builder: builder$1,
-  handler: handler$1
+  command: command$4,
+  describe: describe$4,
+  builder: builder$4,
+  handler: handler$4
 });
 
-const command$2 = ["login <email> <password>", "auth", "cred"];
+const command$3 = ["login <email> <password>", "auth", "cred"];
 
-const describe$2 = "Set saved login credentials";
+const describe$3 = "Set saved login credentials";
 
-const builder$2 = {
+const builder$3 = {
   email: {
     describe: "Account email",
     optional: false,
@@ -359,8 +342,8 @@ const builder$2 = {
   },
 };
 
-const handler$2 = async ({ email, password }) => {
-  const cred = await login(email, password);
+const handler$3 = async ({ email, password }) => {
+  const cred = await login$1(email, password);
 
   if (cred) {
     console.log("Logged in as " + cred.user.email);
@@ -373,25 +356,25 @@ const handler$2 = async ({ email, password }) => {
   process.exit();
 };
 
-var login$1 = /*#__PURE__*/Object.freeze({
+var login = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$2,
-  describe: describe$2,
-  builder: builder$2,
-  handler: handler$2
+  command: command$3,
+  describe: describe$3,
+  builder: builder$3,
+  handler: handler$3
 });
 
 const readTemplate = async (path) => {
   return JSON.parse(await readLocal(path));
 };
 
-const command$3 = ["read [file]", "r", "R"];
+const command$2 = ["read [file]", "r", "R"];
 
-const describe$3 =
+const describe$2 =
   "Ingest a template. You can optionally pass in your own file, " +
   "but it will look for .template.boil.json by default.";
 
-const builder$3 = {
+const builder$2 = {
   file: {
     default: TEMPLATE_DEFAULT_NAME,
     describe: "File path of the template to read",
@@ -400,7 +383,7 @@ const builder$3 = {
   },
 };
 
-const handler$3 = async (args) => {
+const handler$2 = async (args) => {
   const template = await readTemplate(args.file);
 
   if (!template) {
@@ -462,17 +445,17 @@ const handler$3 = async (args) => {
 
 var read = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$3,
-  describe: describe$3,
-  builder: builder$3,
-  handler: handler$3
+  command: command$2,
+  describe: describe$2,
+  builder: builder$2,
+  handler: handler$2
 });
 
-const command$4 = ["signup <email> <password>"];
+const command$1 = ["signup <email> <password>"];
 
-const describe$4 = "Create remote account and set saved login credentials";
+const describe$1 = "Create remote account and set saved login credentials";
 
-const builder$4 = {
+const builder$1 = {
   email: {
     describe: "Email to create an account with",
     optional: false,
@@ -481,8 +464,8 @@ const builder$4 = {
   password: { optional: false, type: "string" },
 };
 
-const handler$4 = async ({ email, password }) => {
-  const cred = await signup(email, password);
+const handler$1 = async ({ email, password }) => {
+  const cred = await signup$1(email, password);
 
   if (cred) {
     console.log("Logged in as " + cred.user.email);
@@ -495,12 +478,12 @@ const handler$4 = async ({ email, password }) => {
   process.exit();
 };
 
-var signup$1 = /*#__PURE__*/Object.freeze({
+var signup = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$4,
-  describe: describe$4,
-  builder: builder$4,
-  handler: handler$4
+  command: command$1,
+  describe: describe$1,
+  builder: builder$1,
+  handler: handler$1
 });
 
 const template = {
@@ -522,7 +505,7 @@ const generateTemplate = async () => {
     JSON.stringify(
       {
         ...template,
-        ...defaults,
+        ...defaults$1,
       },
       null,
       2
@@ -533,26 +516,26 @@ const generateTemplate = async () => {
 };
 
 /** Template command invocation */
-const command$5 = ["template", "t", "T"];
+const command = ["template", "t", "T"];
 
 /** Template command description */
-const describe$5 =
+const describe =
   "Creates a new file called .template.boil.json to be" +
   " edited and used by boil to make a new plate";
 
-const builder$5 = {};
+const builder = {};
 
-const handler$5 = () => generateTemplate();
+const handler = () => generateTemplate();
 
 var template$1 = /*#__PURE__*/Object.freeze({
   __proto__: null,
-  command: command$5,
-  describe: describe$5,
-  builder: builder$5,
-  handler: handler$5
+  command: command,
+  describe: describe,
+  builder: builder,
+  handler: handler
 });
 
-var cmd = { a, defaults: defaults$1, login: login$1, read, signup: signup$1, template: template$1 };
+var cmd = { a, defaults, login, read, signup, template: template$1 };
 
 const beans = async () => {
   await load();
