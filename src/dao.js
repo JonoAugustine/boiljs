@@ -34,6 +34,12 @@ export const setDefaults = async (nDefaults) => {
     })
 }
 
+/**
+ * Logs in user and saves auth token locally
+ * @param {string} identity username or email
+ * @param {string} password 
+ * @returns Logged in user or null
+ */
 export const login = async (identity, password) => {
   try {
     const { payload, meta: { token } } = await api.user.login(identity, password)
@@ -46,6 +52,12 @@ export const login = async (identity, password) => {
   }
 }
 
+/**
+ * Registers new user and saves token locally
+ * @param {string} email 
+ * @param {string} password 
+ * @returns created user or null if failed
+ */
 export const signup = async (email, password) => {
   try {
     const { payload, meta: { token } } = await api.user.register({ email, password })

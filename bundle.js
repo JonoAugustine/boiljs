@@ -214,6 +214,12 @@ const setDefaults = async (nDefaults) => {
     })
 };
 
+/**
+ * Logs in user and saves auth token locally
+ * @param {string} identity username or email
+ * @param {string} password 
+ * @returns Logged in user or null
+ */
 const login$1 = async (identity, password) => {
   try {
     const { payload, meta: { token } } = await api.user.login(identity, password);
@@ -226,6 +232,12 @@ const login$1 = async (identity, password) => {
   }
 };
 
+/**
+ * Registers new user and saves token locally
+ * @param {string} email 
+ * @param {string} password 
+ * @returns created user or null if failed
+ */
 const signup$1 = async (email, password) => {
   try {
     const { payload, meta: { token } } = await api.user.register({ email, password });
