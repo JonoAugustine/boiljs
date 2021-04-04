@@ -167,6 +167,22 @@ var user$1 = /*#__PURE__*/Object.freeze({
 
 var api = { user: user$1 };
 
+class Plate {
+  /**
+   * 
+   * @param {string} name 
+   * @param {object} pkg 
+   * @param {boolean} isPublic 
+   * @param {string[]} tags 
+   */
+  constructor(name, pkg, isPublic, tags) {
+    this.name = name;
+    this.public = isPublic;
+    this.package = pkg;
+    this.tags = tags;
+  }
+}
+
 // TODO Rewrite all firebase stuff with new API
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
@@ -174,7 +190,7 @@ const F_USER = "user.boil.json";
 const F_CRED = "cred.boil.json";
 
 let defaults$1 = null;
-/** @type {object[]} */
+/** @type {Plate[]} */
 let plates = null;
 let user = null;
 let cred = null;
@@ -265,7 +281,7 @@ const builder$5 = {
 const handler$5 = async (args) => {
   if (!plates || plates.length === 0) {
     // TODO Better info in msg
-    return console.log("No plates available. Please create a plate.");
+    return console.log("No plates available. Please create a plate. try $ boil --help")
   }
 
   if (!args.plate) {
@@ -273,7 +289,7 @@ const handler$5 = async (args) => {
       {
         type: "list",
         name: "plate",
-        choices: plates.map((p) => p.__boil.plate_name),
+        choices: plates.map((p) => p.name),
       },
     ]);
 
@@ -292,9 +308,10 @@ const handler$5 = async (args) => {
     JSON.stringify(plate, null, 2)
   );
 
+  // TODO Construct fileStructure tree when it gets implemented on client side
   // Create entry file
-  if (typeof plate.plate.main === "string") {
-    const paths = plate.plate.main.split("/");
+  if (typeof plate.package.main === "string") {
+    const paths = plate.package.main.split("/");
     // check if subfolder specified
     let folder = ".";
     if (paths.length > 1) {
@@ -401,22 +418,6 @@ var login = /*#__PURE__*/Object.freeze({
   builder: builder$3,
   handler: handler$3
 });
-
-class Plate {
-  /**
-   * 
-   * @param {string} name 
-   * @param {object} pkg 
-   * @param {boolean} isPublic 
-   * @param {string[]} tags 
-   */
-  constructor(name, pkg, isPublic, tags) {
-    this.name = name;
-    this.public = isPublic;
-    this.package = pkg;
-    this.tags = tags;
-  }
-}
 
 const readTemplate = async (path) => {
   return JSON.parse(await readLocal(path))

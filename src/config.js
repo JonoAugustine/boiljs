@@ -1,5 +1,6 @@
 import * as files from "./file"
 import api from "./api"
+import { Plate } from "./api/models"
 
 // TODO Rewrite all firebase stuff with new API
 const F_DEFAULTS = "defaults.boil.json"
@@ -8,7 +9,7 @@ const F_USER = "user.boil.json"
 const F_CRED = "cred.boil.json"
 
 export let defaults = null
-/** @type {object[]} */
+/** @type {Plate[]} */
 export let plates = null
 export let user = null
 export let cred = null
