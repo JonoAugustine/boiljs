@@ -75,6 +75,6 @@ export const handler = async (args) => {
   }
 
   console.log(
-    "Created new project with plate ''" + args.plate + "' at /" + args.folder
+    "Created new project with plate '" + args.plate + "' at /" + args.folder
   )
 }

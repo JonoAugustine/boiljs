@@ -8,5 +8,9 @@ export default {
     format: "cjs",
   },
   plugins: [resolve({ dedupe: ["commands"], mainFields: ["main", "module"] })],
-  external: Object.keys(pkg.dependencies)
+  external: [
+    "path",
+    "fs",
+    ...Object.keys(pkg.dependencies),
+  ]
 }
