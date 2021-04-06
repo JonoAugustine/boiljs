@@ -30,6 +30,9 @@ export const handler = async (args) => {
 
   // If no platename given, search local plates
   if (!args.plate) {
+    if (!dao.plates || dao.plates.length === 0)
+      return console.log("No plates available. Please create a plate. try $ boil --help")
+
     const { platename } = await inq.prompt([
       {
         type: "list",
@@ -38,8 +41,7 @@ export const handler = async (args) => {
       },
     ])
 
-    if (!dao.plates || dao.plates.length === 0) return console.log("No plates available. Please create a plate. try $ boil --help")
-    else plate = dao.plates.filter((p) => p.name === platename)[0]
+    plate = dao.plates.filter((p) => p.name === platename)[0]
   }
   // If foreign platename given, check API
   else if (/.+@.+/i.test(args.plate)) {

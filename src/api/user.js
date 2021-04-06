@@ -1,5 +1,5 @@
 import axios from "axios"
-import { string } from "@hapi/joi"
+import { string } from "joi"
 import { API_URI } from '../constants'
 
 /**
