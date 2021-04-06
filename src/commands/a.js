@@ -33,7 +33,7 @@ export const handler = async (args) => {
     if (!dao.plates || dao.plates.length === 0)
       return console.log("No plates available. Please create a plate. try $ boil --help")
 
-    const { platename } = await inq.prompt([
+    const { plate: platename } = await inq.prompt([
       {
         type: "list",
         name: "plate",
