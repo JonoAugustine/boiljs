@@ -18,5 +18,6 @@ export const beans = async () => {
     .command(cmd.signup)
     .command(cmd.template)
     .command(cmd.pull)
+    .command(cmd.push)
     .help().argv
 }

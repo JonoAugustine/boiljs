@@ -5,5 +5,6 @@ import * as read from "./read"
 import * as signup from "./signup"
 import * as template from "./template"
 import * as pull from "./pull"
+import * as push from "./push"
 
-export default { a, defaults, login, read, signup, template, pull }
+export default { a, defaults, login, read, signup, template, pull, push }
