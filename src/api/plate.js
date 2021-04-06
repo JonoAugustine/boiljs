@@ -12,11 +12,26 @@ export const get = {
   }
 }
 
-/** @param {Plate} plate */
-export const push = (plate) => {
-  return axios.patch(`/plates/${plate.id || plate.name}`,
+/**
+ * Send a plate to the API to update an existing plate
+ * @param {Plate} plate
+ */
+export const push = async (plate) => {
+  const r = await axios.patch(`/plates/${plate.id || plate.name}`,
     plate,
     { headers: token ? { token } : {} }
   )
-    .then(r => r.data.payload)
+  return r.data.payload
+}
+
+/**
+ * Send a plate to the API to be saved
+ *  @param {Plate} plate
+ */
+export const upload = async (plate) => {
+  const r = await axios.post("/plates",
+    plate,
+    { headers: token ? { token } : {} }
+  )
+  return r.data.payload
 }
