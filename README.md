@@ -8,6 +8,19 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 
 ---
 
+- [Boil](#boil)
+  - [Installing](#installing)
+  - [- Roadmap](#--roadmap)
+  - [Getting Started](#getting-started)
+    - [Creating A Plate](#creating-a-plate)
+    - [Loading a New Project from a Plate](#loading-a-new-project-from-a-plate)
+  - [Setting Defaults](#setting-defaults)
+  - [Creating an Account](#creating-an-account)
+  - [Config (WIP)](#config-wip)
+    - [Syncronizing (WIP)](#syncronizing-wip)
+  - [Roadmap](#roadmap)
+---
+
 ## Getting Started
 
 ### Creating A Plate
@@ -23,7 +36,7 @@ $ boil template
 ```
 
 Boil will create a new file called `.template.boil.json`, open up your
-favorite text editor and take a look at it. Without any [defaults](#Setting-Defaults) set, it should
+favorite text editor and take a look at it. Without any [defaults](#setting-defaults) set, it should
 look like a normal `package.json` with some fields missing:
 
 ```json
@@ -56,7 +69,7 @@ $ boil read [file/path]
 ```
 
 And that's it! You you just created your first Plate, which will be saved
-locally and to the Boil database ([if you are logged in](#Syncronizing)).
+locally and to the Boil database ([if you are logged in](#creating-an-account)).
 
 ### Loading a New Project from a Plate
 
@@ -120,7 +133,27 @@ Defaults are used to pre-fill generated plate templates each time you use
 
 ---
 
-### Config (WIP)
+## Creating an Account
+
+Signing up for a Boil account gives you access to saving plates with the Boil API.
+The syntax is very straight-forward:
+
+```nolang
+$ boil signup <email> <password>
+```
+
+Logging in works similarly, but allows for `username` login as well as `email` :
+
+```nolang
+$ boil login <email_or_username> <password>
+```
+
+Both login and signup will save an access token and user data locally for use
+in other commands.
+
+---
+
+## Config (WIP)
 
 Boil save you data in config files at the root directory. There are three config files:
 `plates.boil.json`, `user.boil.json`, and `defaults.boil.json`.
