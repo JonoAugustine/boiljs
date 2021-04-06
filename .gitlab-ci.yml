@@ -7,15 +7,15 @@ stages:
 before_script:
   - npm install
 
-test:
-  stage: test
-  script:
-    - npm test
-  artifacts:
-    untracked: true
-    expire_in: 30 days
-    paths:
-      - coverage/
+# test:
+#   stage: test
+#   script:
+#     - npm test
+#   artifacts:
+#     untracked: true
+#     expire_in: 30 days
+#     paths:
+#       - coverage/
 
 publish:
   stage: publish
