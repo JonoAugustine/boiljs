@@ -1,6 +1,5 @@
 import yargs from "yargs"
 import cmd from "./commands"
-import { load } from "./dao"
 import pkg from "../package.json"
 
 export const beans = async () => {

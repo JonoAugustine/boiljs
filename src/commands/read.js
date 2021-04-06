@@ -1,8 +1,8 @@
-import * as files from "../file"
-import * as dao from "../dao"
+import dao from "../dao"
 import inq from "inquirer"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import { Plate } from "../api/models"
+import { Plate } from "../models"
+import { deleteFileLocal } from "../file"
 
 const readTemplate = async (path) => {
   return JSON.parse(await files.readLocal(path))
@@ -26,19 +26,17 @@ export const builder = {
 export const handler = async ({ file }) => {
   const template = await readTemplate(file)
 
-  if (!template) {
-    return console.log("Failed to read template")
-  }
+  if (!template) return console.log("Failed to read template")
 
   const result = await inq.prompt([
     {
       type: "input",
       name: "name",
       message: "Plate name",
-      validate: (input) => {
+      validate: async (input) => {
         if (!/^[a-z][0-9a-z\-_]{0,50}$/i.test(input)) {
           return `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`
-        } else if (dao.plates[input]) {
+        } else if (await dao.getPlate(input)) {
           return `Plate name ${input} already in use`
         } else return true
       }
@@ -64,10 +62,8 @@ export const handler = async ({ file }) => {
     },
   ])
 
-  if (result.delete && (await files.deleteFileLocal(file))) {
-    console.log(
-      "Failed to delete template. I will still try to complete the command."
-    )
+  if (result.delete && (await deleteFileLocal(file))) {
+    console.log("Failed to delete template. I will still try to complete the command.")
   }
 
   const plate = new Plate(
@@ -77,6 +73,6 @@ export const handler = async ({ file }) => {
     result.tags.split(/,+/).map(t => t.trim()).filter((t) => t.length > 0) || []
   )
 
-  if (await dao.addPlate(plate)) console.log("New plate added!")
+  if (await dao.savePlate(plate)) console.log("New plate added!")
   else console.log("Failed to save new plate :(")
 }

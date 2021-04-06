@@ -1,6 +1,6 @@
-import * as files from "../file";
-import { TEMPLATE_DEFAULT_NAME } from "../constants";
-import { defaults } from "../dao";
+import { TEMPLATE_DEFAULT_NAME } from "../constants"
+import dao from "../dao"
+import { writeLocal } from "../file"
 
 const template = {
   version: "1.0.0",
@@ -13,10 +13,10 @@ const template = {
   license: "ISC",
   dependencies: {},
   devDependencies: {},
-};
+}
 
 const generateTemplate = async () => {
-  await files.writeLocal(
+  await writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
@@ -26,19 +26,19 @@ const generateTemplate = async () => {
       null,
       2
     )
-  );
+  )
 
-  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`);
-};
+  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`)
+}
 
 /** Template command invocation */
-export const command = ["template", "t", "T"];
+export const command = ["template", "t", "T"]
 
 /** Template command description */
 export const describe =
   "Creates a new file called .template.boil.json to be" +
-  " edited and used by boil to make a new plate";
+  " edited and used by boil to make a new plate"
 
-export const builder = {};
+export const builder = {}
 
-export const handler = () => generateTemplate();
+export const handler = () => generateTemplate()

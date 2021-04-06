@@ -1,5 +1,5 @@
-import api from "../api"
-import { addPlate, plates } from "../dao"
+import dao from "../dao"
+
 
 export const command = ["push <platename>", "upload"]
 
@@ -23,12 +23,12 @@ export const handler = async ({ platename }) => {
   if (!plate) return console.log(`No Plate with name "${platename}" was found.`)
 
   try {
-    plate = await api.plate.push(plate)
+    plate = await dao.push(plate)
   } catch (e) {
     return console.log(e.response ? e.response.data.meta.error : e.message)
   }
 
-  if (addPlate(plate)) console.log(`Plate "${platename}" pushed`)
+  if (await dao.savePlate(plate)) console.log(`Plate "${platename}" pushed`)
   else console.log(`Failed to update Plate "${platename}"`)
 
 }

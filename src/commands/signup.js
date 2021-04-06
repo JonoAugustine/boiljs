@@ -1,4 +1,4 @@
-import { signup } from "../dao"
+import dao from "../dao"
 
 export const command = ["signup <email> <password>", "register"]
 
@@ -14,7 +14,7 @@ export const builder = {
 }
 
 export const handler = async ({ email, password }) => {
-  const user = await signup(email, password)
+  const user = await dao.signup(email, password)
 
   if (user) console.log("Logged in as " + (user.username || user.email))
 }

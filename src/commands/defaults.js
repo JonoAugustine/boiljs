@@ -1,6 +1,6 @@
-import * as files from "../file"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import * as dao from "../dao"
+import { getDefaults, setDefaults } from "../dao/defaults"
+import { readLocal } from "../file"
 
 export const command = ["defaults [set]", "d", "D"]
 
@@ -18,8 +18,9 @@ export const builder = {
 
 export const handler = async (args) => {
   if (args.set) {
-    const template = await files.readLocal(TEMPLATE_DEFAULT_NAME)
-    if (await dao.setDefaults(JSON.parse(template))) {
+    const template = await readLocal(TEMPLATE_DEFAULT_NAME)
+
+    if (await setDefaults(JSON.parse(template))) {
       console.log("Defaults saved.")
     } else {
       return console.log("Failed to save defaults")
@@ -29,6 +30,6 @@ export const handler = async (args) => {
       console.log("template file deleted")
     }
   } else {
-    console.log(dao.defaults)
+    console.log(await getDefaults())
   }
 }

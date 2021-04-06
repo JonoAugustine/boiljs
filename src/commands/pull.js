@@ -1,23 +1,21 @@
-import api from "../api"
-import { addPlate } from "../dao"
+import dao from "../dao"
 
-export const command = ["pull <plate>", "get"]
+export const command = ["pull <platename>", "get"]
 
 export const describe = "Pull a plate from the Boil API and save it locally"
 
 export const builder = {
-  plate: {
-    describe: "Use format [platename]@[username]",
+  platename: {
+    describe: "The name of the plate",
     optional: false,
     type: "string",
   },
 }
 
-export const handler = async (args) => {
-  const [platename, username] = args.plate.split('@')
+export const handler = async ({ platename }) => {
   let plate
   try {
-    plate = await api.plate.get.byNameAndOwner(platename, username)
+    plate = await dao.pullPlate(platename)
   } catch (error) {
     return console.log(error)
   }
