@@ -8,7 +8,7 @@
     "start": "node ./src/index.js",
     "build": "rollup --config",
     "watch": "rollup --config --watch",
-    "prepublishOnly": "node bumper.js && npm run build"
+    "postinstall": "npm run build"
   },
   "repository": {
     "type": "git",
