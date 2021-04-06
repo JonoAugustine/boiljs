@@ -11,7 +11,7 @@ const readTemplate = async (path) => {
 export const command = ["read [file]", "r", "R"]
 
 export const describe =
-  "Ingest a template. You can optionally pass in your own file, " +
+  "Ingest a template. You can pass in your own file, " +
   "but it will look for .template.boil.json by default."
 
 export const builder = {
