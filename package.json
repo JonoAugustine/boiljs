@@ -9,11 +9,15 @@
     "build": "rollup --config",
     "watch": "rollup --config --watch",
     "prepublishOnly": "npm run build",
-    "postpublish": "rm -rf ./bundle.js"
+    "postpublish": "rm -rf ./bundle.js",
+    "semantic-release": "semantic-release"
   },
   "repository": {
     "type": "git",
     "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "keywords": [
     "configuration",
@@ -33,8 +37,12 @@
   "devDependencies": {
     "@rollup/plugin-json": "^4.1.0",
     "@rollup/plugin-node-resolve": "^9.0.0",
+    "@semantic-release/git": "^9.0.0",
+    "@semantic-release/gitlab": "^6.0.9",
+    "@semantic-release/npm": "^7.1.0",
     "mocha": "^8.1.1",
-    "rollup": "^2.26.4"
+    "rollup": "^2.26.4",
+    "semantic-release": "^17.4.2"
   },
   "dependencies": {
     "axios": "^0.21.1",
