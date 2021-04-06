@@ -1,6 +1,6 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "0.3.4",
+  "version": "0.3.5",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
@@ -8,7 +8,8 @@
     "start": "node ./src/index.js",
     "build": "rollup --config",
     "watch": "rollup --config --watch",
-    "prepublishOnly": "npm run build"
+    "prepublishOnly": "npm run build",
+    "postpublish": "rm -rf ./bundle.js"
   },
   "repository": {
     "type": "git",
