@@ -1,6 +1,6 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
@@ -8,7 +8,8 @@
     "start": "node ./src/index.js",
     "build": "rollup --config",
     "watch": "rollup --config --watch",
-    "postinstall": "npm i && npm run build"
+    "prepublishOnly": "npm run build",
+    "postpublish": "rm -rf ./bundle.js"
   },
   "repository": {
     "type": "git",
@@ -36,10 +37,10 @@
     "rollup": "^2.26.4"
   },
   "dependencies": {
-    "@hapi/joi": "^17.0.0",
     "axios": "^0.21.1",
     "dotenv": "^8.2.0",
     "inquirer": "^7.0.3",
+    "joi": "^17.4.0",
     "yargs": "^15.1.0"
   }
 }
