@@ -1,5 +1,5 @@
 import { join } from "path"
-import * as dao from "../dao"
+import { plates } from "../dao"
 import * as files from "../file"
 import inq from "inquirer"
 import api from "../api"
@@ -30,18 +30,18 @@ export const handler = async (args) => {
 
   // If no platename given, search local plates
   if (!args.plate) {
-    if (!dao.plates || dao.plates.length === 0)
+    if (!plates || plates.size === 0)
       return console.log("No plates available. Please create a plate. try $ boil --help")
 
     const { plate: platename } = await inq.prompt([
       {
         type: "list",
         name: "plate",
-        choices: dao.plates.map((p) => p.name),
+        choices: plates.keys(),
       },
     ])
 
-    plate = dao.plates.filter((p) => p.name === platename)[0]
+    plate = plates.get(platename)
   }
   // If foreign platename given, check API
   else if (/.+@.+/i.test(args.plate)) {
