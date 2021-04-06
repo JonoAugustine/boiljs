@@ -135,7 +135,10 @@ const existsHome = (path$1) => {
  */
 const TEMPLATE_DEFAULT_NAME = ".template.boil.json";
 
-const API_URI = (process.env.NODE_ENV == "development" ? "localhost:7000" : "https://boil.herokuapp.com") + "/api/v2";
+const API_URI = (process.env.NODE_ENV == "development" ? "http://127.0.0.1:7000" : "https://boil.herokuapp.com") + "/api/v2";
+
+axios__default['default'].defaults.baseURL = API_URI;
+axios__default['default'].defaults.headers.common["Content-Type"] = "application/json";
 
 /**
  * Register a new user
@@ -165,7 +168,22 @@ var user$1 = /*#__PURE__*/Object.freeze({
   login: login$2
 });
 
-var api = { user: user$1 };
+const get = {
+  byNameAndOwner: async (platename, username) => {
+    return axios__default['default'].get("/plates", {
+      params: { username, platename },
+      headers: token ? { token } : {}
+    })
+      .then(r => r.data.payload)
+  }
+};
+
+var plate = /*#__PURE__*/Object.freeze({
+  __proto__: null,
+  get: get
+});
+
+var api = { user: user$1, plate };
 
 class Plate {
   /**
@@ -175,11 +193,12 @@ class Plate {
    * @param {boolean} isPublic 
    * @param {string[]} tags 
    */
-  constructor(name, pkg, isPublic, tags) {
+  constructor(name, pkg, isPublic, tags, fileStructure = null) {
     this.name = name;
     this.public = isPublic;
     this.package = pkg;
     this.tags = tags;
+    this.fileStructure = fileStructure;
   }
 }
 
@@ -187,12 +206,13 @@ class Plate {
 const F_DEFAULTS = "defaults.boil.json";
 const F_PLATES = "plates.boil.json";
 const F_USER = "user.boil.json";
-const F_CRED = "cred.boil.json";
+const F_TOKEN = "token.boil";
 
 let defaults$1 = null;
 /** @type {Plate[]} */
 let plates = null;
 let user = null;
+let token = null;
 
 /**
  * Adds a plate to the working plates array and updates storage
@@ -227,7 +247,7 @@ const saveUser = async (nUser) => {
 const login$1 = async (identity, password) => {
   try {
     const { data: { payload, meta: { token } } } = await api.user.login(identity, password);
-    writeHome(F_CRED, token);
+    writeHome(F_TOKEN, token);
     if (!await saveUser(payload)) console.log("Failed to update user save file");
     return user
   } catch (e) {
@@ -245,7 +265,7 @@ const login$1 = async (identity, password) => {
 const signup$1 = async (email, password) => {
   try {
     const { data: { payload, meta: { token } } } = await api.user.register({ email, password });
-    writeHome(F_CRED, token);
+    writeHome(F_TOKEN, token);
     if (!await saveUser(payload)) console.log("Failed to update user save file");
     return user
   } catch (e) {
@@ -266,6 +286,10 @@ const load = async () => {
   if (!user && existsHome(F_USER)) {
     user = JSON.parse(await readHome(F_USER));
   }
+
+  if (!token && existsHome(F_TOKEN)) {
+    token = await readHome(F_TOKEN);
+  }
 };
 
 const command$5 = ["a [plate] [folder]", "A"];
@@ -283,20 +307,18 @@ const builder$5 = {
   },
   plate: {
     default: null,
-    describe: "The plate to boil",
+    describe: "The plate to boil. To use foreign (online) plates, use for format [platename]@[username]",
     optional: true,
     type: "string",
   },
 };
 
 const handler$5 = async (args) => {
-  if (!plates || plates.length === 0) {
-    // TODO Better info in msg
-    return console.log("No plates available. Please create a plate. try $ boil --help")
-  }
+  let plate;
 
+  // If no platename given, search local plates
   if (!args.plate) {
-    const input = await inq__default['default'].prompt([
+    const { platename } = await inq__default['default'].prompt([
       {
         type: "list",
         name: "plate",
@@ -304,10 +326,19 @@ const handler$5 = async (args) => {
       },
     ]);
 
-    args.plate = input.plate;
+    if (!plates || plates.length === 0) return console.log("No plates available. Please create a plate. try $ boil --help")
+    else plate = plates.filter((p) => p.name === platename)[0];
   }
-
-  const plate = plates.filter((p) => p.name === args.plate)[0];
+  // If foreign platename given, check API
+  else if (/.+@.+/i.test(args.plate)) {
+    const [platename, username] = args.plate.split('@');
+    try {
+      plate = await api.plate.get.byNameAndOwner(platename, username);
+    } catch (e) {
+      console.log(e.response ? e.response.data.meta.error : e);
+      return console.log(`Failed to get ${platename}@${username}`)
+    }
+  }
 
   // Create folder
   args.folder = args.folder || plate.name;
@@ -642,8 +673,6 @@ var pkg = {
 	devDependencies: devDependencies,
 	dependencies: dependencies
 };
-
-require("dotenv").config();
 
 const beans = async () => {
   await load();

@@ -6,10 +6,11 @@ export default class Plate {
    * @param {boolean} isPublic 
    * @param {string[]} tags 
    */
-  constructor(name, pkg, isPublic, tags) {
+  constructor(name, pkg, isPublic, tags, fileStructure = null) {
     this.name = name
     this.public = isPublic
     this.package = pkg
     this.tags = tags
+    this.fileStructure = fileStructure
   }
 }

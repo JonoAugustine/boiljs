@@ -6,13 +6,13 @@ import { Plate } from "./api/models"
 const F_DEFAULTS = "defaults.boil.json"
 const F_PLATES = "plates.boil.json"
 const F_USER = "user.boil.json"
-const F_CRED = "cred.boil.json"
+const F_TOKEN = "token.boil"
 
 export let defaults = null
 /** @type {Plate[]} */
 export let plates = null
 export let user = null
-export let cred = null
+export let token = null
 
 /**
  * Adds a plate to the working plates array and updates storage
@@ -48,7 +48,7 @@ const saveUser = async (nUser) => {
 export const login = async (identity, password) => {
   try {
     const { data: { payload, meta: { token } } } = await api.user.login(identity, password)
-    files.writeHome(F_CRED, token)
+    files.writeHome(F_TOKEN, token)
     if (!await saveUser(payload)) console.log("Failed to update user save file")
     return user
   } catch (e) {
@@ -66,7 +66,7 @@ export const login = async (identity, password) => {
 export const signup = async (email, password) => {
   try {
     const { data: { payload, meta: { token } } } = await api.user.register({ email, password })
-    files.writeHome(F_CRED, token)
+    files.writeHome(F_TOKEN, token)
     if (!await saveUser(payload)) console.log("Failed to update user save file")
     return user
   } catch (e) {
@@ -86,6 +86,10 @@ export const load = async () => {
 
   if (!user && files.existsHome(F_USER)) {
     user = JSON.parse(await files.readHome(F_USER))
+  }
+
+  if (!token && files.existsHome(F_TOKEN)) {
+    token = await files.readHome(F_TOKEN)
   }
 }
 

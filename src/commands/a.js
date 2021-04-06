@@ -2,6 +2,7 @@ import { join } from "path"
 import * as dao from "../dao"
 import * as files from "../file"
 import inq from "inquirer"
+import api from "../api"
 
 export const command = ["a [plate] [folder]", "A"]
 
@@ -18,20 +19,18 @@ export const builder = {
   },
   plate: {
     default: null,
-    describe: "The plate to boil",
+    describe: "The plate to boil. To use foreign (online) plates, use for format [platename]@[username]",
     optional: true,
     type: "string",
   },
 }
 
 export const handler = async (args) => {
-  if (!dao.plates || dao.plates.length === 0) {
-    // TODO Better info in msg
-    return console.log("No plates available. Please create a plate. try $ boil --help")
-  }
+  let plate
 
+  // If no platename given, search local plates
   if (!args.plate) {
-    const input = await inq.prompt([
+    const { platename } = await inq.prompt([
       {
         type: "list",
         name: "plate",
@@ -39,10 +38,19 @@ export const handler = async (args) => {
       },
     ])
 
-    args.plate = input.plate
+    if (!dao.plates || dao.plates.length === 0) return console.log("No plates available. Please create a plate. try $ boil --help")
+    else plate = dao.plates.filter((p) => p.name === platename)[0]
   }
-
-  const plate = dao.plates.filter((p) => p.name === args.plate)[0]
+  // If foreign platename given, check API
+  else if (/.+@.+/i.test(args.plate)) {
+    const [platename, username] = args.plate.split('@')
+    try {
+      plate = await api.plate.get.byNameAndOwner(platename, username)
+    } catch (e) {
+      console.log(e.response ? e.response.data.meta.error : e)
+      return console.log(`Failed to get ${platename}@${username}`)
+    }
+  }
 
   // Create folder
   args.folder = args.folder || plate.name
