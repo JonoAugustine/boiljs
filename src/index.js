@@ -3,7 +3,6 @@ import cmd from "./commands"
 import pkg from "../package.json"
 
 export const beans = async () => {
-  await load()
   yargs
     .scriptName("boil")
     .command("*", "default command", {}, (args) => {
