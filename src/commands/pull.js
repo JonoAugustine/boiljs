@@ -7,7 +7,7 @@ export const describe = "Pull a plate from the Boil API and save it locally"
 
 export const builder = {
   plate: {
-    describe: "Use for format [platename]@[username]",
+    describe: "Use format [platename]@[username]",
     optional: false,
     type: "string",
   },
