@@ -63,11 +63,19 @@ locally and to the Boil database ([if you are logged in](#Syncronizing)).
 Now that we have a Plate to work with, let's actually use it to make a new
 boilerplate project!
 
-To use local Plates all you need to do tell boil to load a template.
+Using a Plate is ezpz:
 
 ```nolang
 $ boil a [plate-name]
 ```
+
+If you want to use a foreign plate (one saved to the Boil servers) you just need
+to give the author's username along with the plate name:
+
+```nolang
+$ boil a [plate-name]@[username]
+```
+<sup>Note: Only plates you created and those made public by other users can be used like this</sup>
 
 If you leave out the `[plate-name]`, boil will search your local Plates
 and let you choose from a list:
