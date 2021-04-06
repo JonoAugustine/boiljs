@@ -9,18 +9,21 @@ const F_USER = "user.boil.json"
 const F_TOKEN = "token.boil"
 
 export let defaults = null
-/** @type {Plate[]} */
 export let plates = null
+export let foreignPlates = null
 export let user = null
 export let token = null
 
 /**
  * Adds a plate to the working plates array and updates storage
- * @param {*} plate
+ * @param {Plate} plate
  */
 export const addPlate = (plate) => {
-  if (plates) plates.push(plate)
-  else plates = [plate]
+  if (plates) plates[plate.name] = plate
+  else {
+    plates = {}
+    plates[plate.name] = plate
+  }
 
   return files.writeHome(F_PLATES, JSON.stringify(plates))
 }
