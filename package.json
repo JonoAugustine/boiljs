@@ -30,14 +30,15 @@
     "boil": "exec.js"
   },
   "devDependencies": {
+    "@rollup/plugin-json": "^4.1.0",
     "@rollup/plugin-node-resolve": "^9.0.0",
     "mocha": "^8.1.1",
     "rollup": "^2.26.4"
   },
   "dependencies": {
     "@hapi/joi": "^17.0.0",
-    "axios": "^0.19.2",
-    "firebase": "^7.19.0",
+    "axios": "^0.21.1",
+    "dotenv": "^8.2.0",
     "inquirer": "^7.0.3",
     "yargs": "^15.1.0"
   }

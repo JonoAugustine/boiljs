@@ -1,0 +1,25 @@
+import axios from "axios"
+import { string } from "@hapi/joi"
+import { API_URI } from '../constants'
+
+/**
+ * Register a new user
+ * @param {{email: string, username: string, password: string}} param0 
+ */
+export const register = (user) => {
+  return axios.post(`${API_URI}/users/register`, user)
+}
+
+/**
+ * Login with email or password
+ * @param {string} identity
+ * @param {string} password
+ */
+export const login = (identity, password) => {
+  const email = string().email().validate(identity).value
+
+  return axios.post(`${API_URI}/users/login`, {
+    ...(email ? { email } : { username: identity }),
+    password
+  })
+}

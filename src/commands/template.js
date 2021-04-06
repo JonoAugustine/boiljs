@@ -1,6 +1,6 @@
 import * as files from "../file";
 import { TEMPLATE_DEFAULT_NAME } from "../constants";
-import { defaults } from "../config";
+import { defaults } from "../dao";
 
 const template = {
   version: "1.0.0",

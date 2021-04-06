@@ -1,17 +1,18 @@
-import * as files from "../file";
-import * as config from "../config";
-import { TEMPLATE_DEFAULT_NAME } from "../constants";
-import inq from "inquirer";
+import * as files from "../file"
+import * as dao from "../dao"
+import inq from "inquirer"
+import { TEMPLATE_DEFAULT_NAME } from "../constants"
+import { Plate } from "../api/models"
 
 const readTemplate = async (path) => {
-  return JSON.parse(await files.readLocal(path));
-};
+  return JSON.parse(await files.readLocal(path))
+}
 
-export const command = ["read [file]", "r", "R"];
+export const command = ["read [file]", "r", "R"]
 
 export const describe =
   "Ingest a template. You can optionally pass in your own file, " +
-  "but it will look for .template.boil.json by default.";
+  "but it will look for .template.boil.json by default."
 
 export const builder = {
   file: {
@@ -20,16 +21,16 @@ export const builder = {
     optional: true,
     type: "string",
   },
-};
+}
 
-export const handler = async (args) => {
-  const template = await readTemplate(args.file);
+export const handler = async ({ file }) => {
+  const template = await readTemplate(file)
 
   if (!template) {
-    return console.log("Failed to read template");
+    return console.log("Failed to read template")
   }
 
-  const input = await inq.prompt([
+  const result = await inq.prompt([
     {
       type: "input",
       name: "name",
@@ -58,26 +59,21 @@ export const handler = async (args) => {
       name: "delete",
       message: "Delete template file",
     },
-  ]);
+  ])
 
-  if (input.delete && (await files.deleteFileLocal(args.file))) {
+  if (result.delete && (await files.deleteFileLocal(file))) {
     console.log(
       "Failed to delete template. I will still try to complete the command."
-    );
+    )
   }
 
-  const plate = {
-    plate: {
-      ...template,
-    },
-    name: input.name,
-    public: input.public,
-    tags: input.tags.split(/,+/).filter((t) => t.length > 0) || [],
-  };
+  const plate = new Plate(
+    result.name,
+    template,
+    result.public,
+    result.tags.split(/,+/).map(t => t.trim()).filter((t) => t.length > 0) || []
+  )
 
-  if (await config.addPlate(plate)) {
-    console.log("New plate added!");
-  } else {
-    console.log("Failed to save new plate :(");
-  }
-};
+  if (await dao.addPlate(plate)) console.log("New plate added!")
+  else console.log("Failed to save new plate :(")
+}

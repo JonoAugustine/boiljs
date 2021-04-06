@@ -1,8 +1,8 @@
-import { signup } from "../config";
+import { signup } from "../dao"
 
-export const command = ["signup <email> <password>"];
+export const command = ["signup <email> <password>", "register"]
 
-export const describe = "Create remote account and set saved login credentials";
+export const describe = "Create remote account and set saved login credentials"
 
 export const builder = {
   email: {
@@ -11,18 +11,10 @@ export const builder = {
     type: "string",
   },
   password: { optional: false, type: "string" },
-};
+}
 
 export const handler = async ({ email, password }) => {
-  const cred = await signup(email, password);
+  const user = await signup(email, password)
 
-  if (cred) {
-    console.log("Logged in as " + cred.user.email);
-  } else {
-    console.log(
-      "If you already have an account, use the `boil login` command."
-    );
-  }
-
-  process.exit();
-};
+  if (user) console.log("Logged in as " + (user.username || user.email))
+}
