@@ -1,0 +1,26 @@
+image: node:latest
+
+stages:
+  - test
+  - publish
+
+before_script:
+  - npm install
+
+test:
+  stage: test
+  script:
+    - npm test
+  artifacts:
+    untracked: true
+    expire_in: 30 days
+    paths:
+      - coverage/
+
+publish:
+  stage: publish
+  script:
+    - npx semantic-release
+  only:
+    refs:
+      - master
