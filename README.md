@@ -141,12 +141,6 @@ $ boil config
 
 ## Roadmap
 
-- firebase auth
-  - saving login credentials
 - config commands
 - settings defaults
-- syncronizing
-  - Pubilcising local plates
-  - locally save public plates
-- User
-  - favoriting plates
+- synchronizing
