@@ -16,10 +16,10 @@ export const register = (user) => {
  * @param {string} password
  */
 export const login = (identity, password) => {
-  const email = string().email().validate(identity).value
+  const { value: email, error } = string().email().validate(identity)
 
   return axios.post(`${API_URI}/users/login`, {
-    ...(email ? { email } : { username: identity }),
+    ...(error ? { username: identity } : { email }),
     password
   })
 }
