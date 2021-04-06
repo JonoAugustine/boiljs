@@ -35,10 +35,13 @@ export const handler = async ({ file }) => {
       type: "input",
       name: "name",
       message: "Plate name",
-      validate: (input) =>
-        input.match(/^[a-z][0-9a-z\-_]{0,50}$/i)
-          ? true
-          : `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`,
+      validate: (input) => {
+        if (!/^[a-z][0-9a-z\-_]{0,50}$/i.test(input)) {
+          return `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`
+        } else if (dao.plates[input]) {
+          return `Plate name ${input} already in use`
+        } else return true
+      }
     },
     {
       type: "input",
