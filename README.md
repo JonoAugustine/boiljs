@@ -10,15 +10,14 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
 
 - [Boil](#boil)
   - [Installing](#installing)
-  - [- Roadmap](#--roadmap)
   - [Getting Started](#getting-started)
     - [Creating A Plate](#creating-a-plate)
     - [Loading a New Project from a Plate](#loading-a-new-project-from-a-plate)
   - [Setting Defaults](#setting-defaults)
   - [Creating an Account](#creating-an-account)
   - [Config (WIP)](#config-wip)
-    - [Syncronizing (WIP)](#syncronizing-wip)
   - [Roadmap](#roadmap)
+
 ---
 
 ## Getting Started
@@ -168,12 +167,12 @@ $ boil config
 
 ---
 
-### Syncronizing (WIP)
-
----
-
 ## Roadmap
 
-- config commands
-- settings defaults
-- synchronizing
+- API interaction commands
+  - `push` for uploading or updating a plate
+  - `pull` for downloading a plate
+  - `fetch` for downloading all of a user's plates
+- File structure reading
+  - ingesting project structures to save for plate project generation
+- Automatic uploads of new plates <sup>Tentative</sup>
