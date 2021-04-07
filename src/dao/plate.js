@@ -1,6 +1,8 @@
+import axios from "axios"
 import { readHome, writeHome } from "../file"
 import { getToken } from "./user"
 import { Plate } from "../models"
+import { tokenheader } from "./axiosSetup"
 
 const F_PLATES = "plates.boil.json"
 
@@ -34,7 +36,7 @@ export const getAllPlates = async () => {
 export const getForeignPlate = async (platename, username) =>
   axios.get("/plates", {
     params: { username, platename },
-    headers: { token: await getToken() || undefined }
+    headers: { ...(await tokenheader()) }
   })
     .then(r => r.data.payload)
 
@@ -51,7 +53,7 @@ export const pullPlate = async (platename) =>
 export const push = async (plate) => {
   const r = await axios.patch(`/plates/${plate.id || plate.name}`,
     plate,
-    { headers: token ? { token } : {} }
+    { headers: { ...(await tokenheader()) } }
   )
   return r.data.payload
 }
@@ -61,9 +63,10 @@ export const push = async (plate) => {
  *  @param {Plate} plate
  */
 export const upload = async (plate) => {
+  console.log({ headers: { ...(await tokenheader()) } })
   const r = await axios.post("/plates",
     plate,
-    { headers: token ? { token } : {} }
+    { headers: { ...(await tokenheader()) } }
   )
   return r.data.payload
 }
