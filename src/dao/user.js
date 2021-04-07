@@ -69,7 +69,7 @@ export const login = async (identity, password) => {
  */
 export const signup = async (email, password) => {
   try {
-    const { data: { payload, meta: { token } } } = await _register({ email, password })
+    const { payload, meta: { token } } = await _register({ email, password })
     if (!await saveToken(token)) console.log("Failed to update token save file")
     if (!await saveUser(payload)) console.log("Failed to update user save file")
     return _user
