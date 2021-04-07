@@ -21,7 +21,7 @@ const generateTemplate = async () => {
     JSON.stringify(
       {
         ...template,
-        ...defaults,
+        ...(await dao.getDefaults()),
       },
       null,
       2

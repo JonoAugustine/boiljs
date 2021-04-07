@@ -21,11 +21,11 @@ export const deletePlate = async (name) => {
 /** @returns {Promise<Plate>} The local Plate with the given name or null if not found */
 export const getPlate = async (name) => getAllPlates()[name]
 
-/** @returns {Promise<{}>} An object with all local Plates mapped to their name */
+/** @returns An object with all local Plates mapped to their name */
 export const getAllPlates = async () => {
   if (!_plates) {
     const raw = await readHome(F_PLATES)
-    if (raw) _plates = JSON.parse(raw)
+    _plates = raw ? JSON.parse(raw) : {}
   }
 
   return _plates

@@ -2,10 +2,11 @@ import dao from "../dao"
 import inq from "inquirer"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
 import { Plate } from "../models"
-import { deleteFileLocal } from "../file"
+import { deleteFileLocal, readLocal } from "../file"
 
 const readTemplate = async (path) => {
-  return JSON.parse(await files.readLocal(path))
+  const f = await readLocal(path)
+  return f ? JSON.parse(f) : undefined
 }
 
 export const command = ["read [file]", "r", "R"]
@@ -26,7 +27,7 @@ export const builder = {
 export const handler = async ({ file }) => {
   const template = await readTemplate(file)
 
-  if (!template) return console.log("Failed to read template")
+  if (!template) return console.log("Failed to read template. Use $ boil read --help")
 
   const result = await inq.prompt([
     {

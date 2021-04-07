@@ -1,6 +1,7 @@
 import axios from "axios"
 import { API_URI } from "../constants"
 import { readHome, writeHome } from "../file"
+import { string } from "joi"
 
 const F_USER = "user.boil.json"
 const F_TOKEN = "token.boil"
@@ -31,9 +32,14 @@ const _login = (identity, password) => {
  */
 const _register = (user) => axios.post(`${API_URI}/users/register`, user).then(r => r.data)
 
-const saveUser = async (user) => {
+const saveUser = (user) => {
   _user = user
   return writeHome(F_USER, JSON.stringify(_user))
+}
+
+const saveToken = (token) => {
+  _token = token
+  return writeHome(F_TOKEN, token)
 }
 
 /**
@@ -45,10 +51,11 @@ const saveUser = async (user) => {
 export const login = async (identity, password) => {
   try {
     const { payload, meta: { token } } = await _login(identity, password)
-    await files.writeHome(F_TOKEN, token)
+    if (!await saveToken(token)) console.log("Failed to update token save file")
     if (!await saveUser(payload)) console.log("Failed to update user save file")
     return _user
   } catch (e) {
+    console.log(e)
     console.log("Login failed |", e.response ? e.response.data.meta.error : e.message)
     return null
   }
@@ -63,7 +70,7 @@ export const login = async (identity, password) => {
 export const signup = async (email, password) => {
   try {
     const { data: { payload, meta: { token } } } = await _register({ email, password })
-    await files.writeHome(F_TOKEN, token)
+    if (!await saveToken(token)) console.log("Failed to update token save file")
     if (!await saveUser(payload)) console.log("Failed to update user save file")
     return _user
   } catch (e) {

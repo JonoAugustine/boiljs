@@ -1,22 +1,29 @@
-import fsold, { promises as fs } from "fs";
-import { join } from "path";
+import fsold, { promises as fs } from "fs"
+import { join } from "path"
+
+/**
+ *
+ * @param {string} path -  path of file relative to invokation
+ * @returns {boolean}
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+export const existsLocal = (path) => fsold.existsSync(join(process.cwd(), path))
 
 /**
  * Reads a file relative to the invocation directory.
  *
  * @param {string} path - local path to file
- * @returns {Promise<string|null>} The file contents or null if the read failed.
+ * @returns The file contents or null if the read failed.
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readLocal = (path) => {
-  try {
-    return fs.readFile(join(process.cwd(), path));
-  } catch (_) {
-    return null;
-  }
-};
+export const readLocal = async (path) => {
+  const fPath = join(process.cwd(), path)
+  return existsLocal(fPath) ? await fs.readFile(fPath, "utf8") : null
+}
 
 /**
  * Writes the given content to a file at the
@@ -31,12 +38,12 @@ export const readLocal = (path) => {
  */
 export const writeLocal = async (path, content) => {
   try {
-    await fs.writeFile(join(process.cwd(), path), content, "utf8");
+    await fs.writeFile(join(process.cwd(), path), content, "utf8")
   } catch (_) {
-    return false;
+    return false
   }
-  return true;
-};
+  return true
+}
 
 /**
  * Deletes a file relative to the invocation directory.
@@ -49,11 +56,11 @@ export const writeLocal = async (path, content) => {
  */
 export const deleteFileLocal = async (path) => {
   try {
-    return fs.unlink(join(process.cwd(), path));
+    return fs.unlink(join(process.cwd(), path))
   } catch (error) {
-    return null;
+    return null
   }
-};
+}
 
 /**
  * @param {string} path - The relative path of the folder to create
@@ -63,25 +70,33 @@ export const deleteFileLocal = async (path) => {
  * @author JonoAugustine
  */
 export const createFolderLocal = async (path) => {
-  return fs.mkdir(path, { recursive: true });
-};
+  return fs.mkdir(path, { recursive: true })
+}
+
+/**
+ *
+ * @param {string} path -  path of file relative to home
+ * @returns {boolean}
+ *
+ * @since 0.2.0
+ * @author JonoAugustine
+ */
+export const existsHome = (path) => fsold.existsSync(join(__dirname, "..", path))
+
 
 /**
  * Reads a file relative to the home (install) directory.
  *
  * @param {string} path - home (install) path to file
- * @returns {Promise<string|null>} The file contents or null if the read failed.
+ * @returns The file contents or null if the read failed.
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readHome = (path) => {
-  try {
-    return fs.readFile(join(__dirname, "..", path));
-  } catch (_) {
-    return null;
-  }
-};
+export const readHome = async (path) => {
+  const fPath = join(__dirname, "..", path)
+  return existsHome(fPath) ? await fs.readFile(fPath, "utf8") : null
+}
 
 /**
  * Writes the given content to a file at the
@@ -96,12 +111,12 @@ export const readHome = (path) => {
  */
 export const writeHome = async (path, content) => {
   try {
-    await fs.writeFile(join(__dirname, "..", path), content, "utf8");
+    await fs.writeFile(join(__dirname, "..", path), content, "utf8")
   } catch (_) {
-    return null;
+    return null
   }
-  return true;
-};
+  return true
+}
 
 /**
  * Deletes a file relative to the home (install) directory.
@@ -114,20 +129,8 @@ export const writeHome = async (path, content) => {
  */
 export const deleteFileHome = async (path) => {
   try {
-    return fs.unlink(join(__dirname, "..", path));
+    return fs.unlink(join(__dirname, "..", path))
   } catch (error) {
-    return null;
+    return null
   }
-};
-
-/**
- *
- * @param {string} path -  path of file relative to home
- * @returns {boolean}
- *
- * @since 0.2.0
- * @author JonoAugustine
- */
-export const existsHome = (path) => {
-  return fsold.existsSync(join(__dirname, "..", path));
-};
+}
