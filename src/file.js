@@ -1,15 +1,5 @@
-import fsold, { promises as fs } from "fs"
+import fs from "fs-extra"
 import { join } from "path"
-
-/**
- *
- * @param {string} path -  path of file relative to invokation
- * @returns {boolean}
- *
- * @since 0.2.0
- * @author JonoAugustine
- */
-export const existsLocal = (path) => fsold.existsSync(join(process.cwd(), path))
 
 /**
  * Reads a file relative to the invocation directory.
@@ -20,9 +10,13 @@ export const existsLocal = (path) => fsold.existsSync(join(process.cwd(), path))
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readLocal = async (path) => {
+export const readLocal = (path) => {
   const fPath = join(process.cwd(), path)
-  return existsLocal(fPath) ? await fs.readFile(fPath, "utf8") : null
+  try {
+    return fs.readFileSync(fPath, "utf8")
+  } catch (error) {
+    return null
+  }
 }
 
 /**
@@ -31,14 +25,14 @@ export const readLocal = async (path) => {
  *
  * @param {string} path - path to local write destination
  * @param {string} content - The content to write to file
- * @returns {Promise<boolean>} `true` if the file was written.
+ * @returns {boolean} `true` if the file was written.
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
 export const writeLocal = async (path, content) => {
   try {
-    await fs.writeFile(join(process.cwd(), path), content, "utf8")
+    fs.writeFileSync(join(process.cwd(), path), content, "utf8")
   } catch (_) {
     return false
   }
@@ -49,40 +43,35 @@ export const writeLocal = async (path, content) => {
  * Deletes a file relative to the invocation directory.
  *
  * @param {string} path - invocation path to file
- * @returns {Promise<boolean>} `true` if the file was deleted
+ * @returns {boolean} `true` if the file was deleted
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
 export const deleteFileLocal = async (path) => {
   try {
-    return fs.unlink(join(process.cwd(), path))
+    fs.unlinkSync(join(process.cwd(), path))
   } catch (error) {
-    return null
+    return false
   }
+  return true
 }
 
 /**
  * @param {string} path - The relative path of the folder to create
- * @returns {Promise<string>}
+ * @returns 
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const createFolderLocal = async (path) => {
-  return fs.mkdir(path, { recursive: true })
+export const createFolderLocal = (path) => {
+  try {
+    fs.mkdirSync(path, { recursive: true })
+  } catch (_) {
+    return false
+  }
+  return true
 }
-
-/**
- *
- * @param {string} path -  path of file relative to home
- * @returns {boolean}
- *
- * @since 0.2.0
- * @author JonoAugustine
- */
-export const existsHome = (path) => fsold.existsSync(join(__dirname, "..", path))
-
 
 /**
  * Reads a file relative to the home (install) directory.
@@ -93,9 +82,13 @@ export const existsHome = (path) => fsold.existsSync(join(__dirname, "..", path)
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readHome = async (path) => {
+export const readHome = (path) => {
   const fPath = join(__dirname, "..", path)
-  return existsHome(fPath) ? await fs.readFile(fPath, "utf8") : null
+  try {
+    return fs.readFileSync(fPath, "utf8")
+  } catch (error) {
+    return null
+  }
 }
 
 /**
@@ -104,16 +97,16 @@ export const readHome = async (path) => {
  *
  * @param {string} path - path to home (install) write destination
  * @param {string} content - The content to write to file
- * @returns {Promise<boolean>} `true` if the file was written.
+ * @returns {boolean} `true` if the file was written.
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const writeHome = async (path, content) => {
+export const writeHome = (path, content) => {
   try {
-    await fs.writeFile(join(__dirname, "..", path), content, "utf8")
+    fs.writeFileSync(join(__dirname, "..", path), content, "utf8")
   } catch (_) {
-    return null
+    return false
   }
   return true
 }
@@ -122,15 +115,16 @@ export const writeHome = async (path, content) => {
  * Deletes a file relative to the home (install) directory.
  *
  * @param {string} path - home (install) path to file
- * @returns {Promise<boolean>} `true` if the file was deleted
+ * @returns `true` if the file was deleted
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const deleteFileHome = async (path) => {
+export const deleteFileHome = (path) => {
   try {
-    return fs.unlink(join(__dirname, "..", path))
+    fs.unlinkSync(join(__dirname, "..", path))
   } catch (error) {
-    return null
+    return false
   }
+  return true
 }

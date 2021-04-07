@@ -20,7 +20,6 @@ export const handler = async ({ platename }) => {
     return console.log(error)
   }
 
-  if (await addPlate(plate)) {
-    console.log(`Plate ${platename} by ${username} downloaded and saved.`)
-  }
+  if (dao.savePlate(plate)) console.log(`Plate ${platename} downloaded and saved`)
+  else console.log(`Failed to save Plate ${platename}`)
 }

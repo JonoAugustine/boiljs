@@ -4,8 +4,8 @@ import { TEMPLATE_DEFAULT_NAME } from "../constants"
 import { Plate } from "../models"
 import { deleteFileLocal, readLocal } from "../file"
 
-const readTemplate = async (path) => {
-  const f = await readLocal(path)
+const readTemplate = (path) => {
+  const f = readLocal(path)
   return f ? JSON.parse(f) : undefined
 }
 
@@ -25,7 +25,7 @@ export const builder = {
 }
 
 export const handler = async ({ file }) => {
-  const template = await readTemplate(file)
+  const template = readTemplate(file)
 
   if (!template) return console.log("Failed to read template. Use $ boil read --help")
 
@@ -37,7 +37,7 @@ export const handler = async ({ file }) => {
       validate: async (input) => {
         if (!/^[a-z][0-9a-z\-_]{0,50}$/i.test(input)) {
           return `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`
-        } else if (await dao.getPlate(input)) {
+        } else if (dao.getPlate(input)) {
           return `Plate name ${input} already in use`
         } else return true
       }
@@ -63,7 +63,7 @@ export const handler = async ({ file }) => {
     },
   ])
 
-  if (result.delete && (await deleteFileLocal(file))) {
+  if (result.delete && (deleteFileLocal(file))) {
     console.log("Failed to delete template. I will still try to complete the command.")
   }
 
@@ -74,6 +74,6 @@ export const handler = async ({ file }) => {
     result.tags.split(/,+/).map(t => t.trim()).filter((t) => t.length > 0) || []
   )
 
-  if (await dao.savePlate(plate)) console.log("New plate added!")
+  if (dao.savePlate(plate)) console.log("New plate added!")
   else console.log("Failed to save new plate :(")
 }

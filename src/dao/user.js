@@ -51,8 +51,8 @@ const saveToken = (token) => {
 export const login = async (identity, password) => {
   try {
     const { payload, meta: { token } } = await _login(identity, password)
-    if (!await saveToken(token)) console.log("Failed to update token save file")
-    if (!await saveUser(payload)) console.log("Failed to update user save file")
+    if (!saveToken(token)) console.log("Failed to update token save file")
+    if (!saveUser(payload)) console.log("Failed to update user save file")
     return _user
   } catch (e) {
     console.log(e)
@@ -70,8 +70,8 @@ export const login = async (identity, password) => {
 export const signup = async (email, password) => {
   try {
     const { payload, meta: { token } } = await _register({ email, password })
-    if (!await saveToken(token)) console.log("Failed to update token save file")
-    if (!await saveUser(payload)) console.log("Failed to update user save file")
+    if (!saveToken(token)) console.log("Failed to update token save file")
+    if (!saveUser(payload)) console.log("Failed to update user save file")
     return _user
   } catch (e) {
     console.log("Signup failed |", e.response ? e.response.data.meta.error : e.message)
@@ -79,15 +79,15 @@ export const signup = async (email, password) => {
   }
 }
 
-export const getUser = async () => {
+export const getUser = () => {
   if (!_user) {
-    const raw = await readHome(F_USER)
+    const raw = readHome(F_USER)
     if (raw) _user = JSON.parse(raw)
   }
   return _user
 }
 
-export const getToken = async () => {
-  if (!_token) _token = await readHome(F_TOKEN)
+export const getToken = () => {
+  if (!_token) _token = readHome(F_TOKEN)
   return _token
 }

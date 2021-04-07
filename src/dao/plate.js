@@ -8,25 +8,25 @@ const F_PLATES = "plates.boil.json"
 
 let _plates
 
-export const savePlate = async (plate) => {
-  const plates = await getAllPlates()
+export const savePlate = (plate) => {
+  const plates = getAllPlates()
   plates[plate.name] = plate
   return writeHome(F_PLATES, JSON.stringify(plates))
 }
 
-export const deletePlate = async (name) => {
-  const plates = await getAllPlates()
+export const deletePlate = (name) => {
+  const plates = getAllPlates()
   delete plates[name]
   return writeHome(F_PLATES, JSON.parse(plates))
 }
 
-/** @returns {Promise<Plate>} The local Plate with the given name or null if not found */
-export const getPlate = async (name) => getAllPlates()[name]
+/** @returns {Plate} The local Plate with the given name or null if not found */
+export const getPlate = (name) => getAllPlates()[name]
 
 /** @returns An object with all local Plates mapped to their name */
-export const getAllPlates = async () => {
+export const getAllPlates = () => {
   if (!_plates) {
-    const raw = await readHome(F_PLATES)
+    const raw = readHome(F_PLATES)
     _plates = raw ? JSON.parse(raw) : {}
   }
 
@@ -63,7 +63,6 @@ export const push = async (plate) => {
  *  @param {Plate} plate
  */
 export const upload = async (plate) => {
-  console.log({ headers: { ...(await tokenheader()) } })
   const r = await axios.post("/plates",
     plate,
     { headers: { ...(await tokenheader()) } }

@@ -1,6 +1,5 @@
 import dao from "../dao"
 
-
 export const command = ["push <platename>", "upload"]
 
 export const describe = "Push an plate update to Boil API." +
@@ -28,7 +27,7 @@ export const handler = async ({ platename }) => {
     return console.log(e.response ? e.response.data.meta.error : e.message)
   }
 
-  if (await dao.savePlate(plate)) console.log(`Plate "${platename}" pushed`)
+  if (dao.savePlate(plate)) console.log(`Plate "${platename}" pushed`)
   else console.log(`Failed to update Plate "${platename}"`)
 
 }

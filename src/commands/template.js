@@ -16,12 +16,12 @@ const template = {
 }
 
 const generateTemplate = async () => {
-  await writeLocal(
+  writeLocal(
     TEMPLATE_DEFAULT_NAME,
     JSON.stringify(
       {
         ...template,
-        ...(await dao.getDefaults()),
+        ...dao.getDefaults(),
       },
       null,
       2

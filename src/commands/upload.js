@@ -15,20 +15,19 @@ export const builder = {
 }
 
 export const handler = async ({ platename }) => {
-  if (!(await dao.getAllPlates())) return console.log("No Plates available. Try $ boil --help")
+  if (!dao.getAllPlates()) return console.log("No Plates available. Try $ boil --help")
 
-  let plate = await dao.getPlate(platename)
+  let plate = dao.getPlate(platename)
 
   if (!plate) return console.log(`No Plate with name "${platename}" was found.`)
 
   try {
     plate = await dao.upload(plate)
   } catch (e) {
-    console.log(e)
     return console.log(e.response ? e.response.data.meta.error : e.message)
   }
 
-  if (await dao.addPlate(plate)) console.log(`Plate "${platename}" uploaded`)
+  if (dao.savePlate(plate)) console.log(`Plate "${platename}" uploaded`)
   else console.log(`Failed to upload Plate "${platename}"`)
 
 }
