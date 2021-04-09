@@ -2,6 +2,7 @@ import { join } from "path"
 import inq from "inquirer"
 import dao from "../dao"
 import { createFolderLocal, writeLocal } from "../file"
+import { promtPlate } from "./inputUtil"
 
 export const command = ["a [plate] [folder]", "A"]
 
@@ -29,18 +30,9 @@ export const handler = async (args) => {
 
   // If no platename given, search local plates
   if (!args.plate) {
-    if (!dao.getAllPlates() || Object.keys(dao.getAllPlates()).length === 0)
-      return console.log("No plates available. Please create a plate. try $ boil --help")
-
-    const { plate: platename } = await inq.prompt([
-      {
-        type: "list",
-        name: "plate",
-        choices: Object.keys(await dao.getAllPlates()),
-      },
-    ])
-
-    plate = dao.getPlate(platename)
+    const p = await promtPlate()
+    if (!p) return
+    plate = p
   }
   // If foreign platename given, check API
   else if (/.+@.+/i.test(args.plate)) {
