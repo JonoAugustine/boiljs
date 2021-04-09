@@ -6,7 +6,6 @@ import * as signup from "./signup"
 import * as template from "./template"
 import * as pull from "./pull"
 import * as push from "./push"
-import * as upload from "./upload"
 
 export default {
   a,
@@ -17,5 +16,4 @@ export default {
   template,
   pull,
   push,
-  upload
 }

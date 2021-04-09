@@ -63,7 +63,7 @@ export const handler = async ({ file }) => {
     },
   ])
 
-  if (result.delete && (deleteFileLocal(file))) {
+  if (result.delete && !deleteFileLocal(file)) {
     console.log("Failed to delete template. I will still try to complete the command.")
   }
 
