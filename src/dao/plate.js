@@ -42,7 +42,7 @@ export const getForeignPlate = async (platename, username) =>
 
 /** @returns {Promise<Plate>} Pulls  */
 export const pullPlate = async (platename) =>
-  axios.get(`/plates${platename}`, { headers: { token: await getToken() || undefined } })
+  axios.get(`/plates/${platename}`, { headers: { token: getToken() || undefined } })
     .then(r => r.data.payload)
 
 
