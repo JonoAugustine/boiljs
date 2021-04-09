@@ -36,13 +36,13 @@ export const getAllPlates = () => {
 export const getForeignPlate = async (platename, username) =>
   axios.get("/plates", {
     params: { username, platename },
-    headers: { ...(await tokenheader()) }
+    headers: tokenheader()
   })
     .then(r => r.data.payload)
 
 /** @returns {Promise<Plate>} Pulls  */
 export const pullPlate = async (platename) =>
-  axios.get(`/plates/${platename}`, { headers: { token: getToken() || undefined } })
+  axios.get(`/plates/${platename}`, { headers: tokenheader() })
     .then(r => r.data.payload)
 
 
@@ -53,7 +53,7 @@ export const pullPlate = async (platename) =>
 export const push = async (plate) => {
   const r = await axios.patch(`/plates/${plate.id || plate.name}`,
     plate,
-    { headers: { ...(await tokenheader()) } }
+    { headers: tokenheader() }
   )
   return r.data.payload
 }
@@ -65,7 +65,7 @@ export const push = async (plate) => {
 export const upload = async (plate) => {
   const r = await axios.post("/plates",
     plate,
-    { headers: { ...(await tokenheader()) } }
+    { headers: tokenheader() }
   )
   return r.data.payload
 }
