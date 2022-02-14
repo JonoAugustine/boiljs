@@ -3,3 +3,5 @@ node_modules
 .sandbox.js
 *.boil.*
 bundle.js
+.rollup.cache
+tsconfig.tsbuildinfo

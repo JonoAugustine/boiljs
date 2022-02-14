@@ -1,5 +1,6 @@
-import { TEMPLATE_DEFAULT_NAME } from "../constants"
+import { CommandModule } from "yargs"
 import dao from "../dao"
+import { TEMPLATE_DEFAULT_NAME } from "../constants"
 import { writeLocal } from "../file"
 
 const template = {
@@ -24,21 +25,24 @@ const generateTemplate = async () => {
         ...dao.getDefaults(),
       },
       null,
-      2
-    )
+      2,
+    ),
   )
 
   console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`)
 }
 
-/** Template command invocation */
-export const command = ["template", "t", "T"]
+const command: CommandModule = {
+  /** Template command invocation */
+  command: "template",
+  aliases: ["t", "T"],
 
-/** Template command description */
-export const describe =
-  "Creates a new file called .template.boil.json to be" +
-  " edited and used by boil to make a new plate"
+  /** Template command description */
+  describe:
+    "Creates a new file called .template.boil.json to be" +
+    " edited and used by boil to make a new plate",
+  builder: {},
+  handler: () => generateTemplate(),
+}
 
-export const builder = {}
-
-export const handler = () => generateTemplate()
+export default command

@@ -10,7 +10,7 @@ import { join } from "path"
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readLocal = (path) => {
+export const readLocal = (path: string): string | null => {
   const fPath = join(process.cwd(), path)
   try {
     return fs.readFileSync(fPath, "utf8")
@@ -30,7 +30,7 @@ export const readLocal = (path) => {
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const writeLocal = async (path, content) => {
+export const writeLocal = (path: string, content: string): boolean => {
   try {
     fs.writeFileSync(join(process.cwd(), path), content, "utf8")
   } catch (_) {
@@ -48,7 +48,7 @@ export const writeLocal = async (path, content) => {
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const deleteFileLocal = async (path) => {
+export const deleteFileLocal = (path: string): boolean => {
   try {
     fs.unlinkSync(join(process.cwd(), path))
   } catch (error) {
@@ -59,12 +59,12 @@ export const deleteFileLocal = async (path) => {
 
 /**
  * @param {string} path - The relative path of the folder to create
- * @returns 
+ * @returns
  *
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const createFolderLocal = (path) => {
+export const createFolderLocal = (path: string): boolean => {
   try {
     fs.mkdirSync(path, { recursive: true })
   } catch (_) {
@@ -82,7 +82,7 @@ export const createFolderLocal = (path) => {
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const readHome = (path) => {
+export const readHome = (path: string): string => {
   const fPath = join(__dirname, "..", path)
   try {
     return fs.readFileSync(fPath, "utf8")
@@ -102,7 +102,7 @@ export const readHome = (path) => {
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const writeHome = (path, content) => {
+export const writeHome = (path: string, content: string): boolean => {
   try {
     fs.writeFileSync(join(__dirname, "..", path), content, "utf8")
   } catch (_) {
@@ -120,7 +120,7 @@ export const writeHome = (path, content) => {
  * @since 0.2.0
  * @author JonoAugustine
  */
-export const deleteFileHome = (path) => {
+export const deleteFileHome = (path: string): boolean => {
   try {
     fs.unlinkSync(join(__dirname, "..", path))
   } catch (error) {
