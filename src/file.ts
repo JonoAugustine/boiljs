@@ -1,3 +1,8 @@
+/*
+  A collection of filel utilities to abstract read/write ops
+  in local and root paths
+ */
+
 import fs from "fs-extra"
 import { join } from "path"
 
