@@ -85,7 +85,7 @@ If you want to use a foreign plate (one saved to the Boil servers) you just need
 to give the author's username along with the plate name:
 
 ```nolang
-$ boil a [plate-name]@[username]
+$ boil a [plate-name]@<username>
 ```
 <sup>Note: Only plates you created and those made public by other users can be used like this</sup>
 
