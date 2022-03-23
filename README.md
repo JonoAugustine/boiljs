@@ -13,7 +13,7 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
   - [Getting Started](#getting-started)
     - [Creating A Plate](#creating-a-plate)
     - [Loading a New Project from a Plate](#loading-a-new-project-from-a-plate)
-  - [Setting Defaults](#setting-defaults)
+  - [Setting Template Defaults](#setting-template-defaults)
   - [Creating an Account](#creating-an-account)
   - [Config (WIP)](#config-wip)
   - [Roadmap](#roadmap)
@@ -109,7 +109,7 @@ of the folder to be created like so:
 $ boil a [plate-name] [folder-name]
 ```
 
-## Setting Defaults
+## Setting Template Defaults
 
 One of the best parts of Boiling is setting defaults to pre-fill in your templates!
 Let's setup our defaults:
@@ -127,7 +127,7 @@ template as your new defaults:
 $ boil defaults set
 ```
 
-Defaults are used to pre-fill generated plate templates each time you use
+Defaults are used to pre-fill generated templates each time you use
 `boil template` so you can skip even more repetition!
 
 ---

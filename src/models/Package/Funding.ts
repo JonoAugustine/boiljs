@@ -1,8 +1,8 @@
-import { object, string } from "joi"
+import joi from "joi"
 
-const schema = object({
-  type: string().max(214),
-  url: string().uri(),
+const schema = joi.object({
+  type: joi.string().max(214),
+  url: joi.string().uri(),
 })
 
 type FundingType = { type?: string; url?: string }

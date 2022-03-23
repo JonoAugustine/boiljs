@@ -1,11 +1,13 @@
-import { array, link, object, string } from "joi"
+import joi from "joi"
 import * as File from "./File"
 
-const schema = object({
-  name: string().max(1024).required(),
-  files: array().items(File.schema).optional(),
-  folders: array().items(link("#folder")).optional(),
-}).id("folder")
+const schema = joi
+  .object({
+    name: joi.string().max(1024).required(),
+    files: joi.array().items(File.schema).optional(),
+    folders: joi.array().items(joi.link("#folder")).optional(),
+  })
+  .id("folder")
 
 export type FolderType = {
   name: string

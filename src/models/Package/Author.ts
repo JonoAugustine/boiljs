@@ -1,12 +1,12 @@
-import { alternatives, object, string } from "joi"
+import joi from "joi"
 
 /** * Joi schema for the package.author property. */
-const schema = alternatives().try(
-  string().max(214).allow(""),
-  object({
-    name: string().max(63),
-    email: string().email(),
-    url: string().uri(),
+const schema = joi.alternatives().try(
+  joi.string().max(214).allow(""),
+  joi.object({
+    name: joi.string().max(63),
+    email: joi.string().email(),
+    url: joi.string().uri(),
   }),
 )
 

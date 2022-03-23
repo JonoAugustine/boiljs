@@ -1,8 +1,9 @@
 import axios from "axios"
+import { string } from "joi"
+import { Packet } from "packetier"
 import { API_URI } from "../constants"
 import { readHome, writeHome } from "../file"
-import { string } from "joi"
-import { User, Packet } from "../models"
+import { User } from "../models"
 
 const F_USER = "user.boil.json"
 const F_TOKEN = "token.boil"

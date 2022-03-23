@@ -20,7 +20,7 @@ export const deletePlate = (name: string) => {
 }
 
 /** @returns {Plate} The local Plate with the given name or null if not found */
-export const getPlate = (name: string) => getAllPlates()[name]
+export const getPlate = (name: string): Plate.type => getAllPlates()[name]
 
 /** @returns An object with all local Plates mapped to their name */
 export const getAllPlates = () => {

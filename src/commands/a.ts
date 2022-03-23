@@ -2,7 +2,7 @@ import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { join } from "path"
 import { createFolderLocal, writeLocal } from "../file"
 import { promtPlate } from "./inputUtil"
-import dao from "../dao"
+import db from "../db"
 import { Plate } from "../models"
 
 const command: CommandModule = {
@@ -26,7 +26,9 @@ const command: CommandModule = {
       type: "string",
     },
   },
-  handler: async (args: ArgumentsCamelCase<{ plate: string; folder: string }>) => {
+  handler: async (
+    args: ArgumentsCamelCase<{ plate: string; folder: string }>,
+  ) => {
     let plate: Plate.type
 
     // If no platename given, search local plates
@@ -39,9 +41,11 @@ const command: CommandModule = {
     else if (/.+@.+/i.test(args.plate)) {
       const [platename, username] = args.plate.split("@")
       try {
-        plate = await dao.getForeignPlate(platename, username)
+        const search = await db.plates.searchPlate(platename, username)
+        if (search?.success) plate = search.payload[0]
+        else throw new Error(search?.meta?.error)
       } catch (e) {
-        console.log(e.response ? e.response.data.meta.error : e)
+        console.log(e.message)
         return console.log(`Failed to get ${platename}@${username}`)
       }
     }

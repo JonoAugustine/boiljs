@@ -1,7 +1,8 @@
-import { object, string } from "joi"
-const schema = object({
-  url: string().uri(),
-  email: string().email(),
+import joi from "joi"
+
+const schema = joi.object({
+  url: joi.string().uri(),
+  email: joi.string().email(),
 })
 
 type BugsType = { url?: string; email?: string }

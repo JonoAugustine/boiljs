@@ -1,8 +1,8 @@
-import { object, string } from "joi"
+import joi from "joi"
 
-const schema = object({
-  name: string().max(1024).required(),
-  body: string().max(20420).optional(),
+const schema = joi.object({
+  name: joi.string().max(1024).required(),
+  body: joi.string().max(20420).optional(),
 })
 
 type FileType = {

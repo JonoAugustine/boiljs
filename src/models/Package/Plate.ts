@@ -1,13 +1,14 @@
-import { array, boolean, object, string } from "joi"
+import joi from "joi"
 import * as Folder from "./Folder"
 import * as Name from "./Name"
 import * as Package from "./Package"
 
-const schema = object({
+const schema = joi.object({
   name: Name.schema.required().alter({ update: (s) => s.optional() }),
-  public: boolean().default(false),
-  tags: array().items(
-    string()
+  public: joi.boolean().default(false),
+  tags: joi.array().items(
+    joi
+      .string()
       .min(3)
       .max(20)
       .pattern(/^[a-z0-9][\s+a-z0-9\-]+$/i),
@@ -19,7 +20,7 @@ const schema = object({
 const PlateUpdatePartial = schema.tailor("update")
 
 type PlateType = {
-  id?: string
+  _id?: string
   userID: string
   name: string
   public?: boolean
