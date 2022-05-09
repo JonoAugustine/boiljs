@@ -1,7 +1,8 @@
 import { CommandModule } from "yargs"
-import dao from "../dao"
+import db from "../db"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
 import { writeLocal } from "../file"
+
 
 const template = {
   version: "1.0.0",
@@ -22,14 +23,14 @@ const generateTemplate = async () => {
     JSON.stringify(
       {
         ...template,
-        ...dao.getDefaults(),
+        ...db.users.readUser().defaultPackage,
       },
       null,
       2,
     ),
   )
 
-  console.log(`Template file created at ${TEMPLATE_DEFAULT_NAME}`)
+  console.log(`Template file created at ${ TEMPLATE_DEFAULT_NAME }`)
 }
 
 const command: CommandModule = {

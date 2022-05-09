@@ -7,3 +7,4 @@ dist
 lib
 .rollup.cache
 tsconfig.tsbuildinfo
+/.idea/

@@ -1,10 +1,11 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import { login } from "../dao/user"
+import db from "../db"
+
 
 const command: CommandModule = {
   command: "login [identity] [password]",
-  aliases: ["auth", "cred"],
+  aliases: ["creds"],
   describe: "Set saved login credentials",
   builder: {
     identity: {
@@ -21,9 +22,9 @@ const command: CommandModule = {
     },
   },
   handler: async ({
-    identity,
-    password,
-  }: ArgumentsCamelCase<{ identity: string; password: string }>) => {
+                    identity,
+                    password,
+                  }: ArgumentsCamelCase<{ identity: string; password: string }>) => {
     if (!identity) {
       const { id } = await inq.prompt([
         {
@@ -47,10 +48,22 @@ const command: CommandModule = {
       password = pw
     }
 
-    const user = await login(identity, password)
+    const response = await db.users.login(identity, password)
 
-    if (user) console.log("Logged in as " + (user.username || user.email))
-    else console.log("If you do not have an account, use $ boil signup")
+    if (!response) return console.error("Failed to login")
+
+    const { payload: user, meta } = response
+
+    if (user) {
+      if (db.users.writeUser(user)) {
+        console.log(`Logged in as ${ user.username || user.email }`)
+      } else console.error("Failed to write user data to file")
+    } else {
+      console.error(
+        meta?.error || "",
+        "If you do not have an account, use $ boil signup",
+      )
+    }
   },
 }
 

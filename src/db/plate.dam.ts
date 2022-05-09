@@ -5,10 +5,15 @@ import { Plate } from "../models"
 import { readCreds } from "./user.dam"
 import paths from "./paths"
 
+
 type PlateMap = Record<string, Plate.type>
 
 const _cache: { plates: PlateMap } = { plates: null }
 
+/**
+ * Add a sinlge plate to local store
+ * @param plate
+ */
 function write(plate: Plate.type): boolean {
   const plates = getAll()
   plates[plate.name] = plate
@@ -60,24 +65,28 @@ async function searchPlate(
 
 /**
  * Send a plate to the API to update an existing plate
- * @param {Plate.type} - the plate to update
+ * @param plate
  */
-export async function update(plate: Plate.type): Promise<Plate.type> {
-  const r = await client.patch(`/plates/${plate._id}`, plate, {
-    headers: readCreds(),
-  })
-  write(plate)
-  return r.data.payload
+export async function update(plate: Plate.type): Promise<Packet<Plate.type>> {
+  try {
+    const { data } = await client.patch(`/plates/${ plate._id }`, plate, { headers: readCreds() })
+    return data
+  } catch (e) {
+    return e?.response?.data || null
+  }
 }
 
 /**
  * Send a plate to the API to be saved
  *  @param {Plate.type} plate
  */
-export async function upload(plate: Plate.type): Promise<Plate.type> {
-  const r = await client.post("/plates", plate, { headers: readCreds() })
-  write(plate)
-  return r.data.payload
+export async function upload(plate: Plate.type): Promise<Packet<Plate.type>> {
+  try {
+    const { data } = await client.post("/plates", plate, { headers: readCreds() })
+    return data
+  } catch (e) {
+    return e?.response?.data || null
+  }
 }
 
-export { writeHome, getAll, searchPlate, get, deletePlate, write }
+export { getAll, searchPlate, get, deletePlate, write }

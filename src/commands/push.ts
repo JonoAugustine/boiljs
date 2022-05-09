@@ -1,11 +1,11 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import dao from "../dao"
+import db from "../db"
 import { promtPlate } from "./inputUtil"
+
 
 const command: CommandModule = {
   command: "push [platename]",
   aliases: ["upload"],
-
   describe:
     "Push an plate update to Boil API." +
     " Must be logged in ($ boil login)" +
@@ -16,32 +16,28 @@ const command: CommandModule = {
       demandOption: false,
       type: "string",
     },
-    new: {
-      describe:
-        "Flags the Plate as a new upload and not an update to an existing Plate",
-      demandOption: false,
-      default: false,
-      type: "boolean",
-      alias: "n",
-    },
   },
-  handler: async ({
-    platename,
-    new: nnew,
-  }: ArgumentsCamelCase<{ platename: string; new: string }>) => {
-    let plate = platename ? dao.getPlate(platename) : await promtPlate()
+  handler: async ({ platename }: ArgumentsCamelCase<{ platename: string }>) => {
+    const plate = platename ? db.plates.get(platename) : await promtPlate()
 
     if (!plate)
-      return console.log(`No Plate with name "${platename}" was found.`)
+      return console.log(`No Plate with name "${ platename }" was found.`)
 
-    try {
-      plate = await (nnew ? dao.upload(plate) : dao.push(plate))
-    } catch (e) {
-      return console.log(e.response ? e.response.data.meta.error : e.message)
+    const response = await db.plates[plate._id ? "update" : "upload"](plate)
+
+    if (!response) return console.error("Failed to push plate")
+
+    const { payload, meta } = response
+
+    if (payload) {
+      if (meta) {
+        console.log("Plate updated")
+      } else {
+        console.log("Plate uploaded")
+      }
+    } else {
+      console.error(meta?.error || ",", "Failed to push plate")
     }
-
-    if (dao.savePlate(plate)) console.log(`Plate "${platename}" pushed`)
-    else console.log(`Failed to update Plate locally "${platename}"`)
   },
 }
 

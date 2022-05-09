@@ -4,6 +4,7 @@ import { readHome, writeHome } from "./file"
 import { User, Credentials } from "../models"
 import paths from "./paths"
 
+
 const _cache: { user: User.type; creds: Credentials.type } = {
   user: null,
   creds: null,
@@ -60,7 +61,29 @@ async function register(
       password,
     })
 
-    const savedCreds = writeCreds({ email, username, password })
+    if (!writeCreds({ email, username, password }))
+      console.log("failed to write credentials.")
+
+    return data
+  } catch (e) {
+    return e?.response?.data || null
+  }
+}
+
+/**
+ * Logs in user, saves the new credentials on success
+ */
+async function login(
+  email: string,
+  password: string,
+): Promise<Packet<User.type>> {
+  try {
+    const { data } = await client.post<Packet<User.type>>(`/users/login`, {
+      email,
+      password,
+    })
+
+    const savedCreds = writeCreds({ email, password })
     if (!savedCreds)
       console.log(
         "failed to save credentials. Try boil creds [email] [password] --save",
@@ -72,4 +95,19 @@ async function register(
   }
 }
 
-export { writeCreds, writeUser, readUser, readCreds, register }
+async function update(partial: Partial<User.type>): Promise<Packet<User.type>> {
+  const user = readUser()
+  if (!user) throw new Error("no user")
+  try {
+    const { data } = await client.patch<Packet<User.type>>(
+      `/users/${ user._id }`,
+      partial,
+      { headers: readCreds() },
+    )
+    return data
+  } catch (error) {
+    return error?.response?.data || null
+  }
+}
+
+export { writeCreds, writeUser, readUser, readCreds, register, login, update }

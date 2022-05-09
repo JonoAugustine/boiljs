@@ -1,6 +1,7 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import dao from "../dao"
+import db from "../db"
+
 
 const command: CommandModule = {
   command: "signup [email] [password] [username]",
@@ -45,7 +46,6 @@ const command: CommandModule = {
           message: "Email",
         },
       ])
-
       email = e
     }
 
@@ -60,6 +60,27 @@ const command: CommandModule = {
       password = pw
     }
 
+    let pwcheck = ""
+    let retry = true
+    while (pwcheck !== password && retry) {
+      pwcheck = (await inq.prompt([
+        {
+          type: "password",
+          name: "pwcheck",
+          message: "Retype Password",
+        },
+      ])).pwcheck
+      if (pwcheck !== password) {
+        retry = (await inq.prompt([{
+          type: "confirm",
+          name: "r",
+          message: "Password and retype do not match, try again?",
+        }])).r
+        if (!retry) return
+      }
+
+    }
+
     if (!username) {
       const { u } = await inq.prompt([
         {
@@ -71,9 +92,22 @@ const command: CommandModule = {
       username = u || undefined
     }
 
-    const user = await dao.signup(email, password, username)
+    const response = await db.users.register(email, username, password)
 
-    if (user) console.log("Logged in as " + (user.username || user.email))
+    if (!response) return console.error("Failed to register user")
+
+    const { payload: user, meta } = response
+
+    if (user) {
+      console.log("User registered")
+      if (db.users.writeUser(user)) {
+        console.log("Logged in as " + (user.username || user.email))
+      } else {
+        console.error("Failed to write credentials to file")
+      }
+    } else {
+      console.error("Failed to register user\n", meta?.error || "")
+    }
   },
 }
 

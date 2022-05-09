@@ -112,7 +112,7 @@ $ boil a [plate-name] [folder-name]
 ## Setting Template Defaults
 
 One of the best parts of Boiling is setting defaults to pre-fill in your templates!
-Let's setup our defaults:
+Lets setup our defaults:
 
 First let's generate a template like before:
 
@@ -147,8 +147,43 @@ Logging in works similarly, but allows for `username` login as well as `email` :
 $ boil login <email_or_username> <password>
 ```
 
-Both login and signup will save an access token and user data locally for use
+Both login and signup will save credentials and user data locally for use
 in other commands.
+
+---
+
+## Downloading Plates (Pull)
+
+A major feature of Boil is the ability to use your (and other's) Plates wherever
+you are. The syntax for this is pretty simple:
+
+```nolang
+$ boil pull <plate_name>
+```
+
+### Pulling Public Plates
+
+When only the `plate_name` is provided, `pull` will look for a plate in the Boil
+servers under *your* name. If you wanted to pull a plate made by someone else,
+be sure to include their username:
+
+```nolang
+$ boil pull <plate_name> <user_name>
+```
+
+---
+
+## Uploading and Publishing Plates (Push)
+
+Pulling Plates would be pretty useless without the ability to upload them huh...
+Using the `push` command will save your plate to the Boil servers:
+
+```nolang
+$ boil push [plate_name]
+```
+
+If the local plate has an id, it will try to update the remote instance, otherwise
+the plate will be uploaded as new.
 
 ---
 
@@ -176,3 +211,4 @@ $ boil config
 - File structure reading
   - ingesting project structures to save for plate project generation
 - Automatic uploads of new plates <sup>Tentative</sup>
+  - auto-sync: on/off config

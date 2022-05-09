@@ -1,6 +1,6 @@
 import joi from "joi"
-import * as Name from "../Package/Name"
-import * as Package from "../Package/Package"
+import * as Name from "../Plate/Name"
+import * as Package from "../Plate/Package"
 
 const schema = joi.object({
   username: Name.schema.optional(),
