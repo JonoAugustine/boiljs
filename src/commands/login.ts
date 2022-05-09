@@ -4,12 +4,12 @@ import db from "../db"
 
 
 const command: CommandModule = {
-  command: "login [identity] [password]",
+  command: "login [email] [password]",
   aliases: ["creds"],
   describe: "Set saved login credentials",
   builder: {
-    identity: {
-      describe: "Account email or username",
+    email: {
+      describe: "Account email",
       demandOption: false,
       type: "string",
       alias: "u",
@@ -22,19 +22,18 @@ const command: CommandModule = {
     },
   },
   handler: async ({
-                    identity,
-                    password,
-                  }: ArgumentsCamelCase<{ identity: string; password: string }>) => {
-    if (!identity) {
+    email,
+    password,
+  }: ArgumentsCamelCase<{ email: string; password: string }>) => {
+    if (!email) {
       const { id } = await inq.prompt([
         {
           type: "input",
           name: "id",
-          message: "Username or Email",
+          message: "Email",
         },
       ])
-
-      identity = id
+      email = id
     }
 
     if (!password) {
@@ -48,7 +47,7 @@ const command: CommandModule = {
       password = pw
     }
 
-    const response = await db.users.login(identity, password)
+    const response = await db.users.login(email, password)
 
     if (!response) return console.error("Failed to login")
 
