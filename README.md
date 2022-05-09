@@ -144,7 +144,7 @@ $ boil signup <email> <password>
 Logging in works similarly, but allows for `username` login as well as `email` :
 
 ```nolang
-$ boil login <email_or_username> <password>
+$ boil login <email> <password>
 ```
 
 Both login and signup will save credentials and user data locally for use

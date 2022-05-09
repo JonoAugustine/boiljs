@@ -83,11 +83,7 @@ async function login(
       password,
     })
 
-    const savedCreds = writeCreds({ email, password })
-    if (!savedCreds)
-      console.log(
-        "failed to save credentials. Try boil creds [email] [password] --save",
-      )
+    if (!writeCreds({ email, password })) console.log("failed to write credentials")
 
     return data
   } catch (e) {
