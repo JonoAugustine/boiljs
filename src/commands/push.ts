@@ -7,7 +7,7 @@ const command: CommandModule = {
   command: "push [platename]",
   aliases: ["upload"],
   describe:
-    "Push an plate update to Boil API." +
+    "Push a plate update to Boil API." +
     " Must be logged in ($ boil login)" +
     " to upload a plate to the API use $ boil upload <platename>",
   builder: {
@@ -30,13 +30,13 @@ const command: CommandModule = {
     const { payload, meta } = response
 
     if (payload) {
-      if (meta) {
-        console.log("Plate updated")
-      } else {
-        console.log("Plate uploaded")
+      if (meta) console.log("Plate updated")
+      else console.log("Plate uploaded")
+      if (!db.plates.write(payload)) {
+        console.error("Failed to write plate to file")
       }
     } else {
-      console.error(meta?.error || ",", "Failed to push plate")
+      console.error("Failed to push plate\n", meta?.error || ",")
     }
   },
 }
