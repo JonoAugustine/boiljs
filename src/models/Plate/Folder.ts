@@ -1,6 +1,7 @@
 import joi from "joi"
 import * as File from "./File"
 
+
 const schema = joi
   .object({
     name: joi.string().max(1024).required(),
@@ -9,7 +10,7 @@ const schema = joi
   })
   .id("folder")
 
-export type FolderType = {
+type FolderType = {
   name: string
   files?: Array<File.type>
   folders?: Array<FolderType>
