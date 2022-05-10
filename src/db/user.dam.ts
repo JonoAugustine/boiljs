@@ -46,9 +46,7 @@ function readCreds(): Credentials.type {
   return _cache.creds
 }
 
-/**
- * Registers a new user, saves the new credentials on success
- */
+/** Registers a new user. Returns a Packet with the created user */
 async function register(
   email: string,
   username: string,
@@ -60,10 +58,6 @@ async function register(
       username,
       password,
     })
-
-    if (!writeCreds({ email, username, password }))
-      console.log("failed to write credentials.")
-
     return data
   } catch (e) {
     return e?.response?.data || null

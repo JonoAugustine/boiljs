@@ -5,7 +5,6 @@ import db from "../db"
 
 const command: CommandModule = {
   command: "login [email] [password]",
-  aliases: ["creds"],
   describe: "Set saved login credentials",
   builder: {
     email: {
@@ -53,16 +52,15 @@ const command: CommandModule = {
 
     const { payload: user, meta } = response
 
-    if (user) {
-      if (db.users.writeUser(user)) {
-        console.log(`Logged in as ${ user.username || user.email }`)
-      } else console.error("Failed to write user data to file")
-    } else {
-      console.error(
-        meta?.error || "",
+    if (!user) {
+      return console.error(
         "If you do not have an account, use $ boil signup",
+        meta?.error || "",
       )
     }
+    if (db.users.writeUser(user))
+      console.log(`Logged in as ${ user.username || user.email }`)
+    else console.error("Failed to write user data to file")
   },
 }
 

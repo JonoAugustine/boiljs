@@ -1,6 +1,6 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import db from "../db"
-import { promtPlate } from "./inputUtil"
+import { promptPlate } from "./inputUtil"
 
 
 const command: CommandModule = {
@@ -18,7 +18,7 @@ const command: CommandModule = {
     },
   },
   handler: async ({ platename }: ArgumentsCamelCase<{ platename: string }>) => {
-    const plate = platename ? db.plates.get(platename) : await promtPlate()
+    const plate = platename ? db.plates.get(platename) : await promptPlate()
 
     if (!plate)
       return console.log(`No Plate with name "${ platename }" was found.`)

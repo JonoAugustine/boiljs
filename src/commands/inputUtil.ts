@@ -8,7 +8,7 @@ import { Plate } from "../models"
  *
  * @returns The plate selected by the user
  */
-export const promtPlate = async (): Promise<Plate.type | null> => {
+export const promptPlate = async (): Promise<Plate.type | null> => {
   if (db.plates.getAll() && Object.keys(db.plates.getAll()).length > 0) {
     const { plate: platename } = await inq.prompt([
       {

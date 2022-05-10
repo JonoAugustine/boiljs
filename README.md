@@ -78,16 +78,15 @@ boilerplate project!
 Using a Plate is ezpz:
 
 ```nolang
-$ boil a [plate-name]
+$ boil a [plate_name]
 ```
 
 If you want to use a foreign plate (one saved to the Boil servers) you just need
 to give the author's username along with the plate name:
 
 ```nolang
-$ boil a [plate-name]@<username>
+$ boil a <plate_name>@<user_name>
 ```
-<sup>Note: Only plates you created and those made public by other users can be used like this</sup>
 
 If you leave out the `[plate-name]`, boil will search your local Plates
 and let you choose from a list:
@@ -106,7 +105,7 @@ as well as an `index.js` if a `main` is specified. You can also set the name
 of the folder to be created like so:
 
 ```nolang
-$ boil a [plate-name] [folder-name]
+$ boil a [plate_name] [folder_name]
 ```
 
 ## Setting Template Defaults

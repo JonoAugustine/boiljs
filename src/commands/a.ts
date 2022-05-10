@@ -1,9 +1,10 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { join } from "path"
 import { createFolderLocal, writeLocal } from "../file"
-import { promtPlate } from "./inputUtil"
+import { promptPlate } from "./inputUtil"
 import db from "../db"
 import { Plate } from "../models"
+
 
 const command: CommandModule = {
   command: ["a [plate] [folder]"],
@@ -21,19 +22,18 @@ const command: CommandModule = {
     plate: {
       default: null,
       describe:
-        "The plate to boil. To use foreign (online) plates, use for format [platename]@[username]",
+        "The plate to boil. To use foreign (online) plates," +
+        " use the format <plate_name>@<user_name>",
       demandOption: true,
       type: "string",
     },
   },
-  handler: async (
-    args: ArgumentsCamelCase<{ plate: string; folder: string }>,
-  ) => {
+  handler: async (args: ArgumentsCamelCase<{ plate: string; folder: string }>) => {
     let plate: Plate.type
 
     // If no platename given, search local plates
     if (!args.plate) {
-      const p = await promtPlate()
+      const p = await promptPlate()
       if (!p) return
       plate = p
     }
@@ -45,8 +45,8 @@ const command: CommandModule = {
         if (search?.success) plate = search.payload[0]
         else throw new Error(search?.meta?.error)
       } catch (e) {
-        console.log(e.message)
-        return console.log(`Failed to get ${platename}@${username}`)
+        console.error(e.message)
+        return console.log(`Failed to get ${ platename }@${ username }`)
       }
     }
 
@@ -56,7 +56,7 @@ const command: CommandModule = {
       // Create package.json
       if (
         writeLocal(
-          `${args.folder}/package.json`,
+          `${ args.folder }/package.json`,
           JSON.stringify(plate, null, 2),
         )
       ) {
@@ -82,7 +82,7 @@ const command: CommandModule = {
     }
 
     console.log(
-      `Created new project with plate "${plate.name}" at /${args.folder}`,
+      `Created new project with plate "${ plate.name }" at /${ args.folder }`,
     )
   },
 }

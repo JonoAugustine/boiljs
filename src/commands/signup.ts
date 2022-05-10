@@ -1,14 +1,13 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import db from "../db"
+import { writeCreds } from "../db/user.dam"
 
 
 const command: CommandModule = {
   command: "signup [email] [password] [username]",
   aliases: ["register"],
-
-  describe: "Create remote account and set saved login credentials",
-
+  describe: "Create a new account and set saved login credentials",
   builder: {
     email: {
       describe: "Email to create an account with",
@@ -22,8 +21,7 @@ const command: CommandModule = {
       alias: "p",
     },
     username: {
-      describe:
-        "Username to register with. A username is required to push public Plates",
+      describe: "Username to register with. A username is required to push public Plates",
       demandOption: false,
       type: "string",
       alias: "u",
@@ -98,16 +96,17 @@ const command: CommandModule = {
 
     const { payload: user, meta } = response
 
-    if (user) {
-      console.log("User registered")
-      if (db.users.writeUser(user)) {
-        console.log("Logged in as " + (user.username || user.email))
-      } else {
-        console.error("Failed to write credentials to file")
-      }
-    } else {
-      console.error("Failed to register user\n", meta?.error || "")
-    }
+    if (!user) return console.error("Failed to register user\n", meta?.error || "")
+
+    console.log("User registered")
+    if (!writeCreds({ email, username, password }))
+      console.error("Failed to write credentials to file.\Try $boil login")
+
+    if (db.users.writeUser(user))
+      console.log("Logged in as " + (user.username || user.email))
+    else
+      console.error("Failed to write credentials to file")
+
   },
 }
 
