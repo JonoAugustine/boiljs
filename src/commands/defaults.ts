@@ -37,7 +37,10 @@ const command: CommandModule = {
         console.log("template file deleted")
       }
     } else {
-      console.log(db.users.readUser()?.defaultPackage || "No user found")
+      console.log(
+        db.users.readUser()?.defaultPackage
+        || "No default package found\ntry $boil defaults set",
+      )
     }
   },
 }
