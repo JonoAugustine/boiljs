@@ -1,7 +1,8 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import db from "../db"
-import { deleteFileLocal, readLocal } from "../file"
+import files from "../files"
+import { deleteFileLocal, readLocal } from "../files/util.file"
+import api from "../api"
 
 
 const command: CommandModule = {
@@ -25,7 +26,7 @@ const command: CommandModule = {
       }
 
       const template = JSON.parse(templateRaw)
-      const updatedUser = await db.users.update({ defaultPackage: template })
+      const updatedUser = await api.users.update({ defaultPackage: template })
 
       if (updatedUser) {
         console.log("Updated Default Package")
@@ -38,7 +39,7 @@ const command: CommandModule = {
       }
     } else {
       console.log(
-        db.users.readUser()?.defaultPackage
+        files.users.readUser()?.defaultPackage
         || "No default package found\ntry $boil defaults set",
       )
     }

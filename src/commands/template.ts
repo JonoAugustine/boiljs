@@ -1,7 +1,7 @@
 import { CommandModule } from "yargs"
-import db from "../db"
+import db from "../files"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import { writeLocal } from "../file"
+import { writeLocal } from "../files/util.file"
 
 
 const template = {

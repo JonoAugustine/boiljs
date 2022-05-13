@@ -1,9 +1,9 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { Plate } from "../models"
-import db from "../db"
+import db from "../files"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import { deleteFileLocal, readLocal } from "../file"
+import { deleteFileLocal, readLocal } from "../files/util.file"
 
 
 const readTemplate = (path: string) => {

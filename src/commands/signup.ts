@@ -1,7 +1,8 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import db from "../db"
-import { writeCreds } from "../db/user.dam"
+import files from "../files"
+import { writeCreds } from "../files/user.file"
+import api from "../api"
 
 
 const command: CommandModule = {
@@ -90,7 +91,7 @@ const command: CommandModule = {
       username = u || undefined
     }
 
-    const response = await db.users.register(email, username, password)
+    const response = await api.users.register(email, username, password)
 
     if (!response) return console.error("Failed to register user")
 
@@ -99,10 +100,11 @@ const command: CommandModule = {
     if (!user) return console.error("Failed to register user\n", meta?.error || "")
 
     console.log("User registered")
+
     if (!writeCreds({ email, username, password }))
       console.error("Failed to write credentials to file.\Try $boil login")
 
-    if (db.users.writeUser(user))
+    if (files.users.writeUser(user))
       console.log("Logged in as " + (user.username || user.email))
     else
       console.error("Failed to write credentials to file")

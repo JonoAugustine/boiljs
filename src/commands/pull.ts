@@ -1,5 +1,6 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import db from "../db"
+import db from "../files"
+import api from "../api"
 
 
 const command: CommandModule = {
@@ -28,7 +29,7 @@ const command: CommandModule = {
 
     if (!author) return console.error("No author given or not logged in")
 
-    const response = await db.plates.searchPlate(platename, author)
+    const response = await api.plates.searchPlate(platename, author)
 
     if (!response) return console.error("Failed to pull")
 

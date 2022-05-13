@@ -1,6 +1,7 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import db from "../db"
+import files from "../files"
+import api from "../api"
 
 
 const command: CommandModule = {
@@ -46,7 +47,7 @@ const command: CommandModule = {
       password = pw
     }
 
-    const response = await db.users.login(email, password)
+    const response = await api.users.login(email, password)
 
     if (!response) return console.error("Failed to login")
 
@@ -58,9 +59,16 @@ const command: CommandModule = {
         meta?.error || "",
       )
     }
-    if (db.users.writeUser(user))
-      console.log(`Logged in as ${ user.username || user.email }`)
-    else console.error("Failed to write user data to file")
+
+    if (files.users.writeUser(user)) {
+      if (files.users.writeCreds({ email: user.email, password })) {
+        console.log(`Logged in as ${ user.username || user.email }`)
+      } else {
+        console.error("The login succeeded, but failed to save credentials to file")
+      }
+    } else {
+      console.error("Failed to write user data to file")
+    }
   },
 }
 

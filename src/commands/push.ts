@@ -1,6 +1,7 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import db from "../db"
 import { promptPlate } from "./inputUtil"
+import api from "../api"
+import files from "../files"
 
 
 const command: CommandModule = {
@@ -18,25 +19,24 @@ const command: CommandModule = {
     },
   },
   handler: async ({ platename }: ArgumentsCamelCase<{ platename: string }>) => {
-    const plate = platename ? db.plates.get(platename) : await promptPlate()
+    const plate = platename ? files.plates.get(platename) : await promptPlate()
 
     if (!plate)
       return console.log(`No Plate with name "${ platename }" was found.`)
 
-    const response = await db.plates[plate._id ? "update" : "upload"](plate)
+    const response = await api.plates[plate._id ? "patch" : "upload"](plate)
 
     if (!response) return console.error("Failed to push plate")
 
     const { payload, meta } = response
 
-    if (payload) {
-      if (meta) console.log("Plate updated")
-      else console.log("Plate uploaded")
-      if (!db.plates.write(payload)) {
-        console.error("Failed to write plate to file")
-      }
-    } else {
-      console.error("Failed to push plate\n", meta?.error || ",")
+    if (!payload) console.error("Failed to push plate\n", meta?.error || ",")
+
+    if (meta) console.log("Plate updated")
+    else console.log("Plate uploaded")
+
+    if (!files.plates.write(payload)) {
+      console.error("Failed to write plate to file")
     }
   },
 }

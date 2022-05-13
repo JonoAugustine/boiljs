@@ -1,10 +1,10 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { join } from "path"
-import { createFolderLocal, writeLocal } from "../file"
+import { createFolderLocal, writeLocal } from "../files/util.file"
 import { promptPlate } from "./inputUtil"
-import db from "../db"
 import { Plate } from "../models"
 import { type as FolderType } from "../models/Plate/Folder"
+import api from "../api"
 
 
 /** Creates all files and folders from the given parent folder */
@@ -60,13 +60,15 @@ const command: CommandModule = {
     // If foreign platename given, check API
     else if (/.+@.+/i.test(args.plate)) {
       const [platename, username] = args.plate.split("@")
-      try {
-        const search = await db.plates.searchPlate(platename, username)
-        if (search?.success) plate = search.payload[0]
-        else throw new Error(search?.meta?.error)
-      } catch (e) {
-        console.error(e.message)
-        return console.log(`Failed to get ${ platename }@${ username }`)
+
+      const search = await api.plates.searchPlate(platename, username)
+      if (search?.success) {
+        plate = search.payload[0]
+      } else {
+        return console.error(
+          `Failed to get ${ platename }@${ username }`,
+          search?.meta?.error || "",
+        )
       }
     }
 
