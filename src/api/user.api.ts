@@ -1,6 +1,6 @@
 import { Packet } from "packetier"
 import { User } from "../models"
-import client from "../files/client"
+import client from "./client"
 import { readCreds, readUser, writeCreds } from "../files/user.file"
 
 

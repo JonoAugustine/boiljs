@@ -1,6 +1,6 @@
 import { Packet } from "packetier"
 import { Plate } from "../models"
-import client from "../files/client"
+import client from "./client"
 import { readCreds } from "../files/user.file"
 
 
