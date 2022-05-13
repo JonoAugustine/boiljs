@@ -46,6 +46,7 @@
     "@types/inquirer": "^8.2.0",
     "@types/yargs": "^17.0.8",
     "conventional-changelog-eslint": "^3.0.9",
+    "jest": "^28.1.0",
     "mocha": "^8.1.1",
     "packetier": "^2.1.0",
     "rollup": "^2.26.4",
