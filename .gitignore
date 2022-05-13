@@ -9,3 +9,4 @@ lib
 .rollup.cache
 tsconfig.tsbuildinfo
 /.idea/
+/exec.js
