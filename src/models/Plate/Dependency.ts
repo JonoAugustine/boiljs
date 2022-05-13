@@ -1,6 +1,6 @@
-import { object } from "joi"
+import joi from "joi"
 
-const schema = object().custom((value) => {
+const schema = joi.object().custom((value) => {
   for (const k in value) {
     if (typeof value[k] !== "string" || value[k].length > 1024)
       throw new Error("invalid dependency value")

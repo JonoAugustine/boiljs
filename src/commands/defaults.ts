@@ -1,7 +1,9 @@
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import { getDefaults, setDefaults } from "../dao/defaults"
-import { deleteFileLocal, readLocal } from "../file"
+import files from "../files"
+import { deleteFileLocal, readLocal } from "../files/util.file"
+import api from "../api"
+
 
 const command: CommandModule = {
   command: "defaults [set]",
@@ -18,19 +20,28 @@ const command: CommandModule = {
   },
   handler: async (args: ArgumentsCamelCase<{ set: string }>) => {
     if (args.set) {
-      const template = readLocal(TEMPLATE_DEFAULT_NAME)
+      const templateRaw = readLocal(TEMPLATE_DEFAULT_NAME)
+      if (!templateRaw) {
+        return console.error(`No template found under ./${ TEMPLATE_DEFAULT_NAME }`)
+      }
 
-      if (setDefaults(JSON.parse(template))) {
-        console.log("Defaults saved.")
+      const template = JSON.parse(templateRaw)
+      const updatedUser = await api.users.update({ defaultPackage: template })
+
+      if (updatedUser) {
+        console.log("Updated Default Package")
       } else {
-        return console.log("Failed to save defaults")
+        return console.log("Failed to update")
       }
 
       if (deleteFileLocal(TEMPLATE_DEFAULT_NAME)) {
         console.log("template file deleted")
       }
     } else {
-      console.log(getDefaults())
+      console.log(
+        files.users.readUser()?.defaultPackage
+        || "No default package found\ntry $boil defaults set",
+      )
     }
   },
 }

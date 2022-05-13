@@ -1,11 +1,10 @@
 {
   "name": "@jonoaugustine/boil",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Configurable boilerplate npm project generator",
   "main": "./src/index.js",
   "scripts": {
     "test": "mocha ./spec --exit --coverage",
-    "start": "node ./src/index.js",
     "compile": "tsc --build",
     "build": "rollup --config",
     "watch": "rollup --config --watch",
@@ -47,8 +46,12 @@
     "@types/inquirer": "^8.2.0",
     "@types/yargs": "^17.0.8",
     "conventional-changelog-eslint": "^3.0.9",
+    "jest": "^28.1.0",
     "mocha": "^8.1.1",
+    "packetier": "^2.1.0",
     "rollup": "^2.26.4",
+    "rollup-plugin-add-shebang": "^0.3.1",
+    "rollup-plugin-watch": "^1.0.1",
     "semantic-release": "^17.4.2",
     "typescript": "^4.5.5"
   },

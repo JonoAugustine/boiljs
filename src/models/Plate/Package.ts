@@ -1,28 +1,31 @@
-import { alternatives, array, object, string } from "joi"
+import joi from "joi"
 import * as Author from "./Author"
 import * as Bugs from "./Bugs"
 import * as Dependency from "./Dependency"
 import * as Funding from "./Funding"
 import * as Repository from "./Repository"
 
-const schema = object({
-  name: string().max(214).optional().allow(""),
-  description: string().optional().max(1024).allow(""),
-  version: string().max(100).optional().allow(""),
+const schema = joi.object({
+  name: joi.string().max(214).optional().allow(""),
+  description: joi.string().optional().max(1024).allow(""),
+  version: joi.string().max(100).optional().allow(""),
   author: Author.schema.optional(),
-  main: string().max(255).optional().allow(""),
+  main: joi.string().max(255).optional().allow(""),
   repository: Repository.schema.optional(),
-  license: string().max(64).optional().allow(""),
+  license: joi.string().max(64).optional().allow(""),
   bugs: Bugs.schema.optional(),
-  homepage: string().uri().allow(""),
+  homepage: joi.string().uri().allow(""),
   dependencies: Dependency.schema.optional(),
   devDependencies: Dependency.schema.optional(),
-  funding: alternatives().try(
-    Funding,
-    string().uri(),
-    array().items(Funding, string().uri()),
-  ),
-  scripts: object()
+  funding: joi
+    .alternatives()
+    .try(
+      Funding,
+      joi.string().uri(),
+      joi.array().items(Funding, joi.string().uri()),
+    ),
+  scripts: joi
+    .object()
     .optional()
     .custom((value) => {
       for (const k in value) {

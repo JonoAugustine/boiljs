@@ -1,13 +1,14 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import dao from "../dao"
+import files from "../files"
+import { writeCreds } from "../files/user.file"
+import api from "../api"
+
 
 const command: CommandModule = {
   command: "signup [email] [password] [username]",
   aliases: ["register"],
-
-  describe: "Create remote account and set saved login credentials",
-
+  describe: "Create a new account and set saved login credentials",
   builder: {
     email: {
       describe: "Email to create an account with",
@@ -21,8 +22,7 @@ const command: CommandModule = {
       alias: "p",
     },
     username: {
-      describe:
-        "Username to register with. A username is required to push public Plates",
+      describe: "Username to register with. A username is required to push public Plates",
       demandOption: false,
       type: "string",
       alias: "u",
@@ -45,7 +45,6 @@ const command: CommandModule = {
           message: "Email",
         },
       ])
-
       email = e
     }
 
@@ -60,6 +59,27 @@ const command: CommandModule = {
       password = pw
     }
 
+    let pwcheck = ""
+    let retry = true
+    while (pwcheck !== password && retry) {
+      pwcheck = (await inq.prompt([
+        {
+          type: "password",
+          name: "pwcheck",
+          message: "Retype Password",
+        },
+      ])).pwcheck
+      if (pwcheck !== password) {
+        retry = (await inq.prompt([{
+          type: "confirm",
+          name: "r",
+          message: "Password and retype do not match, try again?",
+        }])).r
+        if (!retry) return
+      }
+
+    }
+
     if (!username) {
       const { u } = await inq.prompt([
         {
@@ -71,9 +91,24 @@ const command: CommandModule = {
       username = u || undefined
     }
 
-    const user = await dao.signup(email, password, username)
+    const response = await api.users.register(email, username, password)
 
-    if (user) console.log("Logged in as " + (user.username || user.email))
+    if (!response) return console.error("Failed to register user")
+
+    const { payload: user, meta } = response
+
+    if (!user) return console.error("Failed to register user\n", meta?.error || "")
+
+    console.log("User registered")
+
+    if (!writeCreds({ email, username, password }))
+      console.error("Failed to write credentials to file.\Try $boil login")
+
+    if (files.users.writeUser(user))
+      console.log("Logged in as " + (user.username || user.email))
+    else
+      console.error("Failed to write credentials to file")
+
   },
 }
 

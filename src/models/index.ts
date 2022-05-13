@@ -1,11 +1,6 @@
-import * as Name from "./Package/Name"
+import * as Name from "./Plate/Name"
 import * as User from "./User/User"
-import * as Plate from "./Package/Plate"
+import * as Plate from "./Plate/Plate"
+import * as Credentials from "./User/Credentials"
 
-type Packet<T = any> = {
-  success: boolean
-  payload?: T
-  meta?: { [k: string]: any }
-}
-
-export { Name, User, Plate, Packet }
+export { Name, User, Plate, Credentials }

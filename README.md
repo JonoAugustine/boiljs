@@ -13,7 +13,7 @@ Configurable, Syncable, and Sharable boilerplate NPM project generator.
   - [Getting Started](#getting-started)
     - [Creating A Plate](#creating-a-plate)
     - [Loading a New Project from a Plate](#loading-a-new-project-from-a-plate)
-  - [Setting Defaults](#setting-defaults)
+  - [Setting Template Defaults](#setting-template-defaults)
   - [Creating an Account](#creating-an-account)
   - [Config (WIP)](#config-wip)
   - [Roadmap](#roadmap)
@@ -78,16 +78,15 @@ boilerplate project!
 Using a Plate is ezpz:
 
 ```nolang
-$ boil a [plate-name]
+$ boil a [plate_name]
 ```
 
 If you want to use a foreign plate (one saved to the Boil servers) you just need
 to give the author's username along with the plate name:
 
 ```nolang
-$ boil a [plate-name]@<username>
+$ boil a <plate_name>@<user_name>
 ```
-<sup>Note: Only plates you created and those made public by other users can be used like this</sup>
 
 If you leave out the `[plate-name]`, boil will search your local Plates
 and let you choose from a list:
@@ -106,13 +105,13 @@ as well as an `index.js` if a `main` is specified. You can also set the name
 of the folder to be created like so:
 
 ```nolang
-$ boil a [plate-name] [folder-name]
+$ boil a [plate_name] [folder_name]
 ```
 
-## Setting Defaults
+## Setting Template Defaults
 
 One of the best parts of Boiling is setting defaults to pre-fill in your templates!
-Let's setup our defaults:
+Lets setup our defaults:
 
 First let's generate a template like before:
 
@@ -127,7 +126,7 @@ template as your new defaults:
 $ boil defaults set
 ```
 
-Defaults are used to pre-fill generated plate templates each time you use
+Defaults are used to pre-fill generated templates each time you use
 `boil template` so you can skip even more repetition!
 
 ---
@@ -144,11 +143,46 @@ $ boil signup <email> <password>
 Logging in works similarly, but allows for `username` login as well as `email` :
 
 ```nolang
-$ boil login <email_or_username> <password>
+$ boil login <email> <password>
 ```
 
-Both login and signup will save an access token and user data locally for use
+Both login and signup will save credentials and user data locally for use
 in other commands.
+
+---
+
+## Downloading Plates (Pull)
+
+A major feature of Boil is the ability to use your (and other's) Plates wherever
+you are. The syntax for this is pretty simple:
+
+```nolang
+$ boil pull <plate_name>
+```
+
+### Pulling Public Plates
+
+When only the `plate_name` is provided, `pull` will look for a plate in the Boil
+servers under *your* name. If you wanted to pull a plate made by someone else,
+be sure to include their username:
+
+```nolang
+$ boil pull <plate_name> <user_name>
+```
+
+---
+
+## Uploading and Publishing Plates (Push)
+
+Pulling Plates would be pretty useless without the ability to upload them huh...
+Using the `push` command will save your plate to the Boil servers:
+
+```nolang
+$ boil push [plate_name]
+```
+
+If the local plate has an id, it will try to update the remote instance, otherwise
+the plate will be uploaded as new.
 
 ---
 
@@ -176,3 +210,4 @@ $ boil config
 - File structure reading
   - ingesting project structures to save for plate project generation
 - Automatic uploads of new plates <sup>Tentative</sup>
+  - auto-sync: on/off config

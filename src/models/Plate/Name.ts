@@ -1,6 +1,7 @@
-import { string } from "joi"
+import joi from "joi"
 
-const schema = string()
+const schema = joi
+  .string()
   .min(3)
   .max(33)
   .pattern(/^[a-z][a-z0-9_\-]+$/i)

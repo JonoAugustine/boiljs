@@ -1,10 +1,11 @@
-import { object, string } from "joi"
-import * as Name from "../Package/Name"
-import * as Package from "../Package/Package"
+import joi from "joi"
+import * as Name from "../Plate/Name"
+import * as Package from "../Plate/Package"
 
-const schema = object({
+const schema = joi.object({
   username: Name.schema.optional(),
-  email: string()
+  email: joi
+    .string()
     .email()
     .required()
     .alter({ update: (s) => s.optional() }),
@@ -13,12 +14,23 @@ const schema = object({
 
 const UserUpdatePartial = schema.tailor("update")
 
+enum UserRole {
+  GENERIC,
+  CONTENT_MANAGER,
+  ADMIN,
+}
+
 type UserType = {
-  id?: string
+  _id?: string
   email: string
   username?: string
   defaultPackage?: Package.type
-  role?: "GENERIC" | "CONTENT_MANAGER" | "ADMIN"
+  role?: UserRole
 }
 
-export { schema, UserUpdatePartial as updatePartial, UserType as type }
+export {
+  schema,
+  UserUpdatePartial as updatePartial,
+  UserType as type,
+  UserRole as Roles,
+}

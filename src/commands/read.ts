@@ -1,10 +1,10 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
 import { Plate } from "../models"
-import dao from "../dao"
+import db from "../files"
 import { TEMPLATE_DEFAULT_NAME } from "../constants"
-import { deleteFileLocal, readLocal } from "../file"
-import { getUser } from "../dao/user"
+import { deleteFileLocal, readLocal } from "../files/util.file"
+
 
 const readTemplate = (path: string) => {
   const f = readLocal(path)
@@ -38,9 +38,9 @@ const command: CommandModule = {
         message: "Plate name",
         validate: async (input) => {
           if (!/^[a-z][0-9a-z\-_]{0,50}$/i.test(input)) {
-            return `Plate name "${input}" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`
-          } else if (dao.getPlate(input)) {
-            return `Plate name ${input} already in use`
+            return `Plate name "${ input }" is invalid.\nPlate names must be 1-50 characters and contain only:\nletters, numbers, hypens (-), and underscores (_)`
+          } else if (db.plates.get(input)) {
+            return `Plate name ${ input } already in use`
           } else return true
         },
       },
@@ -72,7 +72,7 @@ const command: CommandModule = {
     }
 
     const plate: Plate.type = {
-      userID: getUser().id || "0",
+      userID: db.users.readUser()._id || "0",
       name: result.name,
       package: template,
       public: result.public,
@@ -83,7 +83,7 @@ const command: CommandModule = {
           .filter((t: string) => t.length > 0) || [],
     }
 
-    if (dao.savePlate(plate)) console.log("New plate added!")
+    if (db.plates.write(plate)) console.log("New plate added!")
     else console.log("Failed to save new plate :(")
   },
 }

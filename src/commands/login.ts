@@ -1,14 +1,15 @@
 import inq from "inquirer"
 import { ArgumentsCamelCase, CommandModule } from "yargs"
-import { login } from "../dao/user"
+import files from "../files"
+import api from "../api"
+
 
 const command: CommandModule = {
-  command: "login [identity] [password]",
-  aliases: ["auth", "cred"],
+  command: "login [email] [password]",
   describe: "Set saved login credentials",
   builder: {
-    identity: {
-      describe: "Account email or username",
+    email: {
+      describe: "Account email",
       demandOption: false,
       type: "string",
       alias: "u",
@@ -21,19 +22,18 @@ const command: CommandModule = {
     },
   },
   handler: async ({
-    identity,
+    email,
     password,
-  }: ArgumentsCamelCase<{ identity: string; password: string }>) => {
-    if (!identity) {
+  }: ArgumentsCamelCase<{ email: string; password: string }>) => {
+    if (!email) {
       const { id } = await inq.prompt([
         {
           type: "input",
           name: "id",
-          message: "Username or Email",
+          message: "Email",
         },
       ])
-
-      identity = id
+      email = id
     }
 
     if (!password) {
@@ -47,10 +47,28 @@ const command: CommandModule = {
       password = pw
     }
 
-    const user = await login(identity, password)
+    const response = await api.users.login(email, password)
 
-    if (user) console.log("Logged in as " + (user.username || user.email))
-    else console.log("If you do not have an account, use $ boil signup")
+    if (!response) return console.error("Failed to login")
+
+    const { payload: user, meta } = response
+
+    if (!user) {
+      return console.error(
+        "If you do not have an account, use $ boil signup",
+        meta?.error || "",
+      )
+    }
+
+    if (files.users.writeUser(user)) {
+      if (files.users.writeCreds({ email: user.email, password })) {
+        console.log(`Logged in as ${ user.username || user.email }`)
+      } else {
+        console.error("The login succeeded, but failed to save credentials to file")
+      }
+    } else {
+      console.error("Failed to write user data to file")
+    }
   },
 }
 
