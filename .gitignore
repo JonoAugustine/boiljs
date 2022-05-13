@@ -3,6 +3,7 @@ node_modules
 .sandbox.js
 *.boil.*
 bundle.js
+bin.js
 dist
 lib
 .rollup.cache

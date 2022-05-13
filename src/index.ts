@@ -1,8 +1,9 @@
 import yargs from "yargs"
 import cmd from "./commands"
 
+
 /** Main function */
-export const beans = async () => {
+(async () => {
   yargs
     .scriptName("boil")
     .command("*", "default command", {}, (args) => {
@@ -10,7 +11,7 @@ export const beans = async () => {
         console.log("Boil", "3.0.0", "\ntry $boil --help")
       else
         console.log(
-          `No command by the name of "${args._[0]}"\ntry $boil --help`,
+          `No command by the name of "${ args._[0] }"\ntry $boil --help`,
         )
     })
     .command(cmd.a)
@@ -22,4 +23,4 @@ export const beans = async () => {
     .command(cmd.pull)
     .command(cmd.push)
     .help().argv
-}
+})().catch((e) => console.log(e))
