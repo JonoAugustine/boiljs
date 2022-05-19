@@ -6,9 +6,12 @@
       {
         "preset": "eslint",
         "releaseRules": [
-          { "type": "new", "release": "minor" },
-          { "type": "refactor", "release": "patch" },
-          { "type": "build", "release": "patch" }
+          { "tag": "new", "release": "minor" },
+          { "tag": "refactor", "release": "patch" },
+          { "tag": "build", "release": "patch" },
+          { "tag": "fix", "release": "patch" },
+          { "tag": "docs", "release": "patch" },
+          { "tag": "change", "release": "patch" }
         ]
       }
     ],
@@ -19,7 +22,7 @@
     [
       "@semantic-release/git",
       {
-        "assets": ["package.json"],
+        "assets": ["package.json", "CHANGELOG.md"],
         "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
       }
     ]
