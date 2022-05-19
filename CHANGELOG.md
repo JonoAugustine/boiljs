@@ -11,9 +11,6 @@ Boil CLI ChangeLog
 
 * fix release rules and changelog updating ([079049b](https://gitlab.com/boiljs/boil-cli/commit/079049b6691b2bc0fd14e9bf4c30222adcb94513))
 * update release config ([5504b4f](https://gitlab.com/boiljs/boil-cli/commit/5504b4fd930de61056ee715dd3f2c42156bca2a8))
-
-### Build
-
 * remove old bumper ([e1f07c7](https://gitlab.com/boiljs/boil-cli/commit/e1f07c7d8809e4fdd4ca452d57c24b54309a80c4))
 
 ### change
@@ -29,9 +26,6 @@ Boil CLI ChangeLog
 ### chore
 
 * cleanup code a bit ([593f461](https://gitlab.com/boiljs/boil-cli/commit/593f461fc063c04caed2b56a2f6eeadc56ecfb21))
-
-### Chore
-
 * migrate to v2 API and refactor code structure ([91f5995](https://gitlab.com/boiljs/boil-cli/commit/91f5995c73e0e9a60d5784796de463b3e948bf4f))
 * udpate backend URI ([ae6dd8b](https://gitlab.com/boiljs/boil-cli/commit/ae6dd8b4a432b6bd7dde883cc2515625e6969176))
 
@@ -55,7 +49,3 @@ Boil CLI ChangeLog
 ### test
 
 * start work on tests ([1590f94](https://gitlab.com/boiljs/boil-cli/commit/1590f9465ae1a117ccb44fe5254c2133d962f05e))
-
-# Change Log
-
-## Unreleased
