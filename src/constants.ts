@@ -10,5 +10,5 @@ export const API_URI =
     if (process.env.NODE_ENV == "development") {
       console.log("Running in development mode")
       return "http://127.0.0.1:6901/api/v2"
-    } else return "https://boil-v2.herokuapp.com/api/v2"
+    } else return "https://boil-server.onrender.com/api/v2"
   })()
