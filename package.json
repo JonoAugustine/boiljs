@@ -14,7 +14,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@gitlab.com/boiljs/boil-cli.git"
+    "url": "git+https://github.com/JonoAugustine/boiljs.git"
   },
   "publishConfig": {
     "access": "public"
@@ -28,9 +28,9 @@
   "author": "Jonathan Augustine",
   "license": "GPL-3.0",
   "bugs": {
-    "url": "https://gitlab.com/boiljs/boil-cli/issues"
+    "url": "https://github.com/JonoAugustine/boiljs/issues"
   },
-  "homepage": "https://boil.herokuapp.com/",
+  "homepage": "https://github.com/JonoAugustine/boiljs#readme",
   "bin": {
     "boil": "exec.js"
   },
